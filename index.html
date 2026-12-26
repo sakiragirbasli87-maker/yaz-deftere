@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yaz Deftere</title>
+<meta name="claude:search" content="Yaz Deftere: Kuruş adlı çocuğun, dedesinin bakkalını kurtarmak için veresiye defterindeki borçluları aradığı bombalı labirent oyunu. kıvrımlı sokaklı köylerde geçen, yukarıdan bakışlı 3B bir aksiyon oyunu. Oyuncu her yöne serbestçe yürür, bomba bırakıp sandıkları kırar, barikatları patlatıp bulutla örtülü mahalleleri açar, tarlaları tutuşturur, düşman yuvalarını yıkar, anahtarı bulup kilitli kapıdan çıkar. Dokunmatik joystick ya da klavyeyle oynanır. Maze bomber arcade game, Turkish interface.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Dedenin bakkalını kurtar: köy köy dolaş, saklanan borçluları bul, defteri kapat.">
+<meta name="theme-color" content="#2e1c47">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yaz Deftere">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./ikonlar/ikon-192.png">
+<link rel="apple-touch-icon" href="./ikonlar/ikon-180.png">
+</head>
+<body>
+<canvas id="tuval" aria-label="Oyun alanı"></canvas>
+<p id="yukleniyor" role="status">Köy kuruluyor…</p>
+
+<div class="bulanik uste" aria-hidden="true"></div>
+<div class="bulanik alta" aria-hidden="true"></div>
+
+<header id="ust">
+  <div class="satir">
+    <div id="canlar" role="img" aria-label="Can: 3"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.500 1 12 1 7a5.800 5.800 0 0 1 11-2.600A5.800 5.800 0 0 1 23 7c0 5-4 8.500-11 14z"/></svg></div>
+    <h1 id="bolumAdi"></h1>
+    <div id="anahtarSimgesi" role="img" aria-label="Anahtar alınmadı"><svg viewBox="0 0 32 18" aria-hidden="true"><path fill-rule="evenodd" d="M9 0a9 9 0 1 0 8.500 12H22v4h4v-4h2v3h4V6H17.500A9 9 0 0 0 9 0zm0 5.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7z"/></svg></div>
+    <button id="durButonu" type="button" data-git="duraklat" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="5" height="18" rx="2"/><rect x="14" y="3" width="5" height="18" rx="2"/></svg></button>
+  </div>
+  <dl class="satir gucler">
+    <div style="--renk:#ff5a2c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l4 5h-2.500v4.500H18V8l5 4-5 4v-2.500h-4.500V18H16l-4 5-4-5h2.500v-4.500H6V16l-5-4 5-4v2.500h4.500V6H8z"/></svg><dt>Menzil</dt><dd id="menzil"></dd></div>
+    <div style="--renk:#2f8cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 1 4 13.500h6L8.500 23 20 9.500h-6.500z"/></svg><dt>Hız</dt><dd id="hiz"></dd></div>
+    <div style="--renk:#8b3fd1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 4.500 17 2l3 1-1.200 1.200-1.300-.3-1.300 1.300 2.300 2.300-1.700 1.700A8 8 0 1 1 11 6.700l1.700-1.700z"/></svg><dt>Bomba</dt><dd id="bomba"></dd></div>
+    <div style="--renk:#1d9c59"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l9 3v8c0 5.500-4 9-9 11-5-2-9-5.500-9-11V4z"/></svg><dt>Kalkan</dt><dd id="kalkan"></dd></div>
+  </dl>
+  <div id="bossCani" class="satir" role="img" hidden><span id="bossAdi"></span><div id="bossDilimleri"></div></div>
+  <div id="gelgit" role="img" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 15q3-4 6 0t6 0 6 0 4 0v8H1z"/><path class="ok" d="M12 1l6 7h-4v4h-4V8H6z"/></svg><i></i></div>
+  <div id="canta" hidden>
+    <span id="samandiraSimgesi" role="img" aria-label="Can Simidi" style="--renk:#4fc8f0"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 6.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z"/><path d="M12 1.500v5.500M12 17v5.500M1.500 12H7M17 12h5.500" fill="none"/></svg></span>
+    <span id="cizmeSimgesi" role="img" aria-label="Tekme Çizmesi" style="--renk:#e2653a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h8v10l6 3q2 1 2 4H7z"/><path d="M6 21h17M1 9h3M1 13h3M1 17h3" fill="none"/></svg></span>
+    <span id="kayaKiranSimgesi" role="img" aria-label="Kaya Kıran" style="--renk:#7463d6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.600 5.200L20 3.500l-1.700 5.400L24 12l-5.700 3.100L20 20.500l-5.400-1.700L12 24l-2.600-5.200L4 20.500l1.700-5.400L0 12l5.700-3.100L4 3.500l5.400 1.700z"/></svg></span>
+    <span id="funyeSimgesi" role="img" aria-label="Fünye" style="--renk:#ff6a4d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 1h14v4h-5v5h7v13H3V10h7V5H5z"/></svg></span>
+    <span id="kucukAnahtarSimgesi" role="img" aria-label="Küçük anahtar" style="--renk:#4c8fe0"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1a6 6 0 0 0-2 11.600V23h4v-2h4v-3h-4v-2h3v-3h-3v-.400A6 6 0 0 0 12 1zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></span>
+  </div>
+</header>
+
+<div id="yonOku" aria-hidden="true" hidden><i></i>
+  <svg class="barikat" viewBox="0 0 24 24"><circle cx="11" cy="14" r="8"/><path d="m16 8 3-3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20.500" cy="3.500" r="2.500" fill="#ff5a2c"/></svg>
+  <svg class="anahtar" viewBox="0 0 32 18"><path fill-rule="evenodd" d="M9 0a9 9 0 1 0 8.500 12H22v4h4v-4h2v3h4V6H17.500A9 9 0 0 0 9 0zm0 5.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7z"/></svg>
+  <svg class="mangal" viewBox="0 0 24 24"><path d="M12 0c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9zM4 20h16v3H4z"/></svg>
+  <svg class="kapi" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 23V10a8 8 0 0 1 16 0v13zm10-9.500a1.700 1.700 0 1 0 3.400 0 1.700 1.700 0 0 0-3.400 0z"/></svg>
+</div>
+<p id="mesaj" role="status"><img alt="" width="44" height="44" hidden><span></span></p>
+
+<div id="kontroller">
+  <div id="joystickAlani"><div id="joystick"><div id="topuz"></div></div></div>
+  <button id="bombaButonu" type="button" aria-label="Bomba bırak"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="29" r="16" fill="#2b2140"/><rect x="27" y="9" width="11" height="9" rx="2" transform="rotate(40 32 13)" fill="#2b2140"/><path d="M35 11q4-7 9-3" fill="none" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="23" r="4" fill="#fff" opacity=".7"/></svg><svg class="fitil" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 1l5 11 11-6-4 12 11 6-11 6 4 12-11-6-5 11-5-11-11 6 4-12-11-6 11-6-4-12 11 6z" fill="#fff4e0"/><path d="M24 14l3 6 6 4-6 4-3 6-3-6-6-4 6-4z" fill="#ff5a2c"/></svg></button>
+</div>
+<p id="klavye">Yön tuşları veya WASD: hareket · Boşluk: bomba</p>
+
+<dialog id="menu" aria-labelledby="oyunAdi">
+  <h1 id="oyunAdi" tabindex="-1" autofocus><span>Yaz</span> <span>Deftere</span></h1>
+  <div class="dugmeler">
+    <button type="button" class="buyuk" data-git="oyna">Oyna<small id="oynaBolum"></small></button>
+    <fieldset class="modlar" aria-describedby="modSozu"><legend>Zorluk</legend><div id="modlar"></div><p id="modSozu" aria-live="polite"></p></fieldset>
+    <div class="uclu">
+      <button type="button" class="ikincil" data-git="secim">Bölümler</button>
+      <button type="button" class="ikincil" data-git="giris">Hikâye</button>
+      <button type="button" class="ikincil" data-git="nasil" aria-label="Nasıl oynanır?">Yardım</button>
+    </div>
+    <div class="sesler">
+    <button type="button" class="ikincil" data-ses="efekt" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="acikSes" d="M16 8.500q3.500 3.500 0 7M18.500 5.500q6 6.500 0 13"/><path class="kapaliSes" d="m16.500 9 5.500 6m0-6-5.500 6"/></svg>Ses</button>
+    <button type="button" class="ikincil" data-ses="muzik" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V5l11-2v12"/><circle cx="5.500" cy="17.500" r="3"/><circle cx="16.500" cy="15.500" r="3"/><path class="kapaliSes" d="m3 3 18 18"/></svg>Müzik</button>
+  </div>
+    <button type="button" class="ikincil" id="yukle" hidden>Uygulama olarak yükle</button>
+  </div>
+</dialog>
+
+<dialog id="hikaye" aria-labelledby="hikayeKim" aria-describedby="hikayeSoz">
+  <img id="hikayeResim" alt="" width="960" height="960">
+  <div class="yazi">
+    <div class="konusan" aria-live="polite"><img alt="" width="64" height="64" hidden><div><b id="hikayeKim"></b><p id="hikayeSoz"></p></div></div>
+    <div id="hikayeNoktalar" aria-hidden="true"></div>
+    <div class="ikili">
+      <button type="button" class="ikincil" id="hikayeAtla">Atla</button>
+      <button type="button" id="hikayeDevam" autofocus>Devam</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="secim" aria-labelledby="secimBaslik">
+  <h1 id="secimBaslik" tabindex="-1" autofocus>Bölümler</h1>
+  <ol id="secimListesi"></ol>
+  <button type="button" class="ikincil" data-git="menu">Ana menü</button>
+</dialog>
+
+<dialog id="nasil" aria-labelledby="nasilBaslik">
+  <h1 id="nasilBaslik" tabindex="-1" autofocus>Nasıl oynanır?</h1>
+  <div class="anlatim">
+    <p class="dokunmatik">Soldaki çubukla yürü, sağdaki düğmeyle bomba bırak.</p>
+    <p class="klavyeli">Yön tuşları ya da WASD ile yürü, boşluk tuşuyla bomba bırak. Duraklatmak için P.</p>
+    <p>Borçlu komşular sebze kostümüyle saklanıyor. Bombaların dükkânda satılmayan torpiller: patlayınca kostüm dağılır, içindeki komşu kaçar.</p>
+    <p>Köyün çoğu bulutla örtülü başlar. Geçidi açınca bulut dağılır, yeni mahalle açılır. İçindeki düşmanlar da uyanır!</p>
+    <p>Barikatlar bombayla yıkılır. Öbür geçitlerin üstündeki işarete bak: kilit küçük anahtar ister, sürgü öbür taraftan çekilir. Alevli kapının ardındaki komşu, kokuya dayanamaz: mangalları yakınca kapıyı açar. Mangalın yanında bomba patlat ya da tarlayı tutuştur. Kapıya dokununca ok, eksik mangalı gösterir. Mor kayaya sıradan bomba işlemez. Yeni bir eşya bulunca eski mahallelere dönmeyi unutma!</p>
+    <p>Yeni mahalleler açtıkça düşmanlar hızlanır, seni daha uzaktan görür ve kalabalıklaşır. Hazine sandıklarını ara. Bazıları mahalle temizlenince ortaya çıkar. Çatlak kayaların arkasına da bak!</p>
+    <p>Zorluğu ana menüden seç: Kolay, Normal ya da Zor. Köyler her modda ilerledikçe zorlaşır.</p>
+    <p>Düşmana değersen ya da o sana değerse bir canın gider! Kalkan bir darbeyi durdurur.</p>
+    <p>Canın gidince en son girdiğin yeni mahallenin başından, düşmanlardan uzakta devam edersin. Duraklatınca harita görünür.</p>
+    <p>Bütün canların bitince açtığın geçitler ve bulduğun eşyalar sende kalır. Yıktığın yuvalar yıkık, yendiğin boss yenik kalır. Köyün girişinden yeniden başlarsın, düşmanlar geri gelir, menzilin ve hızın bir seviye düşer. Oyunu kapatsan bile keşfin saklanır. Ama köye her girişte 1 bombayla başlarsın: fazlasını sandıklardan topla!</p>
+    <p>Bomba 2,5 saniyede yuvarlak patlar. Alev evlerin ve çitlerin arkasına geçmez: köşeyi dön!</p>
+    <p>Başak tarlaları tutuşur, ateş rüzgârla yayılır. Yangın düşmanı da yakar, seni de.</p>
+    <p>Limanda sular 20 saniyede bir döner. Çekilince alçak iskeleler, yükselince tekneler yol olur. Yol kızarıp yanıp sönüyorsa hemen çık: suya kapılırsan can kaybedersin. Kampananın yanında bomba patlatırsan sular hemen döner. Alev suyun üstünden geçer!</p>
+    <p>Madende vagonlar durmadan döner ve önüne geleni ezer. Traversler kızarınca raydan çekil! Rayın yanına bıraktığın bombayı vagon taşır, uzaktaki mangalı böyle yakarsın. Fünye'yi bulunca vagondaki bomba sen düğmeye basınca patlar.</p>
+    <p>Madende Kazanbaş'a bomba ancak sersemken işler. Kızaran yerden kaç, duvara ya da vagona çarpmasını bekle, sonra vur!</p>
+    <p>Mantar Köyü'nde gece hiç bitmez. Fener mantarının yanında bomba patlat: yanar ve hep aydınlatır. Karanlıkta düşmanın yalnız gözleri parlar, kırmızıysa seni kovalıyordur. Zıpzıp mantar bombayı geri fırlatır: dibine bırakma, uzaktaki mangala bombayı onunla sektir.</p>
+    <p>Yanardağda lav alttan yükselir, geri dönüş yoktur. Yeni kata çıkınca alttaki kat batar, canların biterse o kattan devam edersin. Yerdeki delik kızarınca uzaklaş, az sonra fışkırır: düşmanı da yakar, bombayı da patlatır.</p>
+    <p>Fitilhan yere fitiller açar: fitillerin arasına kaç! Alevi sönünce sersemler, o zaman bombala.</p>
+    <p>Kırmızı gözlü yuvalardan yeni düşman çıkar. Bombalayınca durur.</p>
+    <p>Anahtarı al, mor kapıdan çık. Dikkat: anahtarı alınca bütün köy peşine düşer!</p>
+    <h2>Düşmanlar</h2>
+    <ul>
+      <li><i style="--renk:#ff4a8d"></i><span><b>Turp</b> rastgele gezer.</span></li>
+      <li><i style="--renk:#7d3cf0"></i><span><b>Patlıcan</b> seni görünce kovalar.</span></li>
+      <li><i style="--renk:#8bdc3a"></i><span><b>Biber</b> bombadan kaçar, çıkmazda yakalanır.</span></li>
+      <li><i style="--renk:#f08a4a"></i><span><b>Tencereli</b> iki bomba ister: ilki tencereyi uçurur.</span></li>
+      <li><i style="--renk:#ffd45a"></i><span><b>Hasır şapkalı</b> samanın içindedir ve bir canı fazladır.</span></li>
+    </ul>
+    <h2>Sandıktan çıkanlar</h2>
+    <ul>
+      <li><i style="--renk:#ff5a2c"></i><span><b>Menzil</b> patlamayı büyütür.</span></li>
+      <li><i style="--renk:#2f8cff"></i><span><b>Hız</b> seni hızlandırır.</span></li>
+      <li><i style="--renk:#8b3fd1"></i><span><b>Bomba</b> aynı anda bir bomba daha bıraktırır.</span></li>
+      <li><i style="--renk:#1d9c59"></i><span><b>Kalkan</b> sıradaki darbeyi durdurur.</span></li>
+    </ul>
+    <p id="iosYukle" hidden>iPhone'a yüklemek için: Paylaş düğmesi, ardından Ana Ekrana Ekle.</p>
+  </div>
+  <button type="button" class="ikincil" data-git="menu">Ana menü</button>
+</dialog>
+
+<dialog id="duraklat" aria-labelledby="duraklatBaslik">
+  <h1 id="duraklatBaslik">Duraklatıldı</h1>
+  <figure id="harita"><canvas role="img" aria-label="Köyün keşfettiğin yerleri"></canvas><figcaption id="haritaYazisi"></figcaption></figure>
+  <div class="dugmeler">
+    <button type="button" data-git="devam" autofocus>Devam et</button>
+    <button type="button" class="ikincil" data-git="bastan">Baştan başla</button>
+    <button type="button" class="ikincil" data-git="menu">Ana menü</button>
+    <div class="sesler">
+    <button type="button" class="ikincil" data-ses="efekt" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="acikSes" d="M16 8.500q3.500 3.500 0 7M18.500 5.500q6 6.500 0 13"/><path class="kapaliSes" d="m16.500 9 5.500 6m0-6-5.500 6"/></svg>Ses</button>
+    <button type="button" class="ikincil" data-ses="muzik" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V5l11-2v12"/><circle cx="5.500" cy="17.500" r="3"/><circle cx="16.500" cy="15.500" r="3"/><path class="kapaliSes" d="m3 3 18 18"/></svg>Müzik</button>
+  </div>
+  </div>
+</dialog>
+
+<dialog id="sonuc" aria-labelledby="sonucBaslik">
+  <h1 id="sonucBaslik"></h1>
+  <p id="sonucMetin"></p>
+  <div class="dugmeler">
+    <button type="button" id="sonucButonu" autofocus></button>
+    <button type="button" class="ikincil" id="sonucTekrar" data-git="bastan">Yeniden oyna</button>
+    <button type="button" class="ikincil" data-git="menu">Ana menü</button>
+  </div>
+</dialog>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

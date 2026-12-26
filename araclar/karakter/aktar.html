@@ -1,0 +1,34 @@
+<!doctype html><script type="module">
+import { modelOlustur } from '/src/modeller/index.js';
+import * as T from 'three';
+window.aktar = (ad, ek = [], an = null, adim = 40, gizle) => {
+  const m = modelOlustur(ad, ...ek);
+  if (an) for (let i = 0; i < adim; i++) m.guncelle?.(an, 1 / 60, i / 60);
+  for (const [a, b] of gizle ?? []) m.nesne.children[a].children[b].visible = false;
+  m.nesne.updateMatrixWorld(true);
+  const P = [], C = [], I = [], notlar = [];
+  m.nesne.traverse((n) => {
+    if (!n.isMesh) return;
+    for (let q = n; q; q = q.parent) if (!q.visible) return;
+    if (n.material.blending === T.AdditiveBlending) return;
+    const g = n.geometry, p = g.attributes.position, c = g.attributes.color, oz = g.attributes.ozel, v = new T.Vector3(), b = P.length / 3;
+    const mat = n.material.color ?? new T.Color('#fff'), hr = n.material.map;
+    if (hr) notlar.push('doku');
+    let uvR;
+    if (hr && g.attributes.uv) {
+      const im = hr.image, k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const x = k.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data;
+      uvR = (i) => { const u = g.attributes.uv.getX(i) * hr.repeat.x % 1, w = g.attributes.uv.getY(i) * hr.repeat.y % 1; const a = (Math.min(im.height - 1, Math.floor((1 - ((w + 1) % 1)) * im.height)) * im.width + Math.min(im.width - 1, Math.floor(((u + 1) % 1) * im.width))) * 4; return new T.Color().setRGB(d[a] / 255, d[a + 1] / 255, d[a + 2] / 255, T.SRGBColorSpace); };
+    }
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(n.matrixWorld); P.push(v.x, v.y, v.z);
+      const r = uvR ? uvR(i) : c ? { r: c.getX(i), g: c.getY(i), b: c.getZ(i) } : { r: 1, g: 1, b: 1 };
+      C.push(r.r * mat.r, r.g * mat.g, r.b * mat.b, oz ? oz.getX(i) : 0, oz ? oz.getY(i) : 0);
+    }
+    const ix = g.index ? g.index.array : [...Array(p.count).keys()], ters = n.matrixWorld.determinant() < 0;
+    for (let i = 0; i < ix.length; i += 3) ters ? I.push(b + ix[i], b + ix[i + 2], b + ix[i + 1]) : I.push(b + ix[i], b + ix[i + 1], b + ix[i + 2]);
+  });
+  const b64 = (a) => { const u = new Uint8Array(a.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+  return { p: b64(new Float32Array(P)), c: b64(new Float32Array(C)), i: b64(new Uint32Array(I)), not: notlar.length };
+};
+window.hazir = 1;
+</script>

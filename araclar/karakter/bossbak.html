@@ -1,0 +1,12 @@
+<!doctype html><body style="margin:0"><script type="module">
+import * as T from 'three';import { modelOlustur, modelleriHazirla } from '/src/modeller/index.js';
+await modelleriHazirla();
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1500,900);r.shadowMap.enabled=true;document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color('#e8b080');s.add(new T.HemisphereLight('#fff','#a88',2.2));const g=new T.DirectionalLight('#fff',2.6);g.position.set(-3,6,4);s.add(g);
+const k=new T.PerspectiveCamera(26,1500/900,.1,60);k.position.set(0,5.4,13.5);k.lookAt(0,.6,0);
+const D=[['dur',0],['uyari',.8],['vurus',.5],['sersem',.4]];const m=D.map(([a,o],i)=>{const b=modelOlustur('kazanbas');b.nesne.position.set(-4.3+i*2.85,0,0);b.nesne.rotation.y=i===0?.5:0;s.add(b.nesne);return [b,a,o]});
+const c=[0,1,2].map(i=>{const b=modelOlustur('komsu',i);b.nesne.position.set(-2.4+i*1.2,0,2.6);b.nesne.rotation.y=(i-1)*.5;s.add(b.nesne);return b});
+const h=modelOlustur('oyuncu');h.nesne.position.set(2,0,2.6);s.add(h.nesne);
+for(let i=0;i<60;i++){for(const [b,a,o] of m)b.guncelle({animasyon:a,oran:o},1/60,i/60);c.forEach(b=>b.guncelle(null,1/60,0));h.guncelle({animasyon:'dur'},1/60,i/60)}
+r.render(s,k);window.hazir=1;
+</script>

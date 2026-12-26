@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Hikâye ve kahraman adayları</title>
+<meta name="claude:search" content="Bombalı Labirent oyununun kahramanı Leblebi için Blender'da yapılmış dört farklı sarışın afacan çocuk tasarımı. Karakterler üç boyutlu sahnede döndürülür, yürütülür, sevindirilir; altında portreler, oyun içi görüntüler ve seçilen hikâye var. Renkli karakter seçme sayfası, character concept sheet, Turkish.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url('@fontsource-variable/baloo-2/files/baloo-2-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url('@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+:root{color-scheme:light;--ink:#2e1c47}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#bfe3f0;color:var(--ink);font:500 17px/1.5 'Baloo 2',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800}
+h2{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800}
+h3{font-size:21px;line-height:1.2;font-weight:800}
+p{max-width:66ch;text-wrap:pretty}
+img{max-width:100%;height:auto;display:block}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.ic{max-width:1180px;margin:auto;display:grid;gap:clamp(20px,3vw,36px)}
+#ust{padding-bottom:26px}
+#ust .ic{gap:14px}
+#sahne{position:relative;height:clamp(320px,52vh,560px);margin-inline:calc(-1*max(5vw,16px));touch-action:pan-y;cursor:grab}
+#sahne:active{cursor:grabbing}
+#sahne canvas,#sahne img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#sahne canvas{opacity:0}#sahne.hazir canvas{opacity:1}#sahne.hazir img{visibility:hidden}
+.dugmeler{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:700 16px/1 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;min-height:46px;padding:10px 15px 7px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#durum{min-height:1.5em;text-align:center;margin:auto}
+.iki{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.metin{display:grid;gap:14px}
+.buyuk{font-size:19px}
+#ust p{text-wrap:balance}
+.oyunda img{border-radius:22px;border:4px solid var(--ink);width:100%}
+figcaption{font-size:14px;margin-top:6px}
+.koyler{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;list-style:none;padding:0;border-top:4px solid var(--ink)}
+.koyler li{padding-top:12px;font-size:15.5px;line-height:1.4}
+.koyler b{display:block;font-size:17px;font-weight:800}
+.bosslar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.bosslar article{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px;align-items:start}
+.bosslar p+p{margin-top:8px}
+q{font-weight:800;quotes:"“" "”"}
+.son{font-size:clamp(20px,2.4vw,26px);line-height:1.3;font-weight:700;max-width:44ch}
+.koz{background:#ffb84a}.piril{background:#ff9aa8}.kestane{background:#8cc9f7}
+summary{cursor:pointer;font-weight:800;font-size:21px;padding:22px max(5vw,16px);background:#bfe3f0}
+summary:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
+#karar{background:#2e1c47;color:#fff}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+dt{font-weight:800;font-size:21px}
+#karar ul{padding-left:1.1em;display:grid;gap:8px;max-width:66ch}
+@media(max-width:820px){.iki,.bosslar,dl{grid-template-columns:minmax(0,1fr)}.koyler{grid-template-columns:minmax(0,1fr);gap:0}.koyler li{padding:10px 0;border-bottom:2px solid rgb(46 28 71/.25)}.oyunda{max-width:420px}}
+@media(max-width:440px){.bosslar article{grid-template-columns:minmax(0,104px) minmax(0,1fr)}}
+.dortlu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.hal{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:end;position:relative}
+.hal>img{width:100%;align-self:end}
+.hal .metin{padding:clamp(22px,3vw,44px) clamp(18px,2.6vw,40px) clamp(22px,3vw,44px) 0;align-self:center;gap:10px}
+.hal h2{font-size:clamp(28px,3vw,40px)}
+.hal .kucuk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.hal .kucuk img{border-radius:16px;width:100%;aspect-ratio:1;object-fit:cover}
+.hal button{justify-self:start}
+.a{background:#8cc9f7}.b{background:#ffa3ae}.c{background:#86d9bb}.d{background:#c9aef2}
+@media(max-width:1000px){.dortlu{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.hal{grid-template-columns:minmax(0,1fr)}.hal .metin{padding:20px 18px 32px}#sahne{height:300px}button{padding-inline:12px}}
+</style>
+</head>
+<body>
+<header class="band" id="ust"><div class="ic">
+  <h1>Leblebi’nin dört hali</h1>
+  <p>Artık hepsi gözlüklü. Saçları ve gülüşleri farklı: sürükleyip döndür, hareketlerini dene.</p>
+  <div id="sahne"><img src="./resim/dortlu.png" alt="Yan yana dört Leblebi: kâküllü, tavşan dişli, dil çıkaran ve gazete şapkalı"></div>
+  <div class="dugmeler" id="kim" role="group" aria-label="Karakter"></div>
+  <div class="dugmeler" id="duygu" role="group" aria-label="Hareket"></div>
+  <p id="durum" role="status"></p>
+</div></header>
+<main id="haller" class="dortlu"></main>
+<section class="band" id="karar"><div class="ic">
+  <h2>Benim önerim: Gazete şapkalı</h2>
+  <p class="buyuk">Dördünün en komiği. Oyunda kahramanı yukarıdan ve küçük görüyorsun, beyaz şapka o boyda bile hemen seçiliyor. Manşet oyun sırasında okunmaz ama menüde ve hikâye sahnelerinde şakayı o yapar.</p>
+  <ul>
+    <li>Ön gözdeki kitap, hikâyeye adını veren veresiye defteri: beş köyün bakkala olan borçları onda yazılı. Arasından taşan kâğıtlar borç fişleri.</li>
+    <li>Parçalar karışabilir. Örneğin kâküllünün saçı, tavşan dişlinin gülüşü ve gazete şapkası bir arada olur.</li>
+    <li>Saçın tonunu, önlüğün rengini, çillerin sayısını da değiştirebilirim.</li>
+    <li>Ekteki çocuktan yalnızca havasını aldım: sarışın, çilli, yerinde duramayan. Yüzü, kıyafeti ve eşyaları bu oyuna özel.</li>
+  </ul>
+</div></section>
+<details><summary>Seçtiğin hikâye: Veresiye Defteri</summary><div id="secilen"></div></details>
+<details><summary>Önceki öneriler</summary><div id="onceki"></div></details>
+<script type="module" src="./sayfa.js"></script>
+</body>
+</html>

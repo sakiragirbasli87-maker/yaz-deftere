@@ -1,0 +1,19 @@
+{
+  "name": "yaz-deftere",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "onizle": "vite preview --host",
+    "test": "node --test",
+    "koy-kontrol": "node araclar/koy-kontrol.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}

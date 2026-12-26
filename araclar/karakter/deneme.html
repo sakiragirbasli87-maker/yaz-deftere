@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#bfe3f0"><canvas id="c" style="display:block"></canvas>
+<script type="module">
+import { glbEkle, podyum } from './podyum.js';
+const p = podyum(document.getElementById('c'));
+window.cek = (liste, { en = 1200, boy = 700, uzak = 5, egim, bakisY, anim = "dur", don = 0, arka = "#bfe3f0", t0 = 1, kare = 40 } = {}) => {
+  p.diz(liste, uzak, egim, bakisY); p.boyutla(en, boy, 1);
+  p.arka(arka);
+  for (const d of p.dizilen) { d.animasyon = anim; d.don.rotation.y = don; }
+  for (let i = 0; i < kare; i++) p.ciz(1 / 60, t0 + i / 60);
+  return p.cizici.domElement.toDataURL('image/png');
+};
+window.glb = glbEkle;
+window.hazir = true;
+</script>

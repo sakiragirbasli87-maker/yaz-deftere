@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Köy şablonları</title>
+<meta name="claude:search" content="Bombalı labirent oyunu için sekiz köy temalı bölüm fikri. Her köyün kuş bakışı çizilmiş harita şablonu, kendine özgü tehlikesi, düşman sayısı ve zorluk önerisi var. Beş köy seçilip sıralanır, hareket biçimi ve zorluk belirlenir, seçim kopyalanır. Game level design concept sheet, village maps, Turkish.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b1a3d;--sari:#ffcb3d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:#2b1a3d;color:var(--ink);font:500 17px/1.5 'Baloo 2',ui-rounded,system-ui,sans-serif;overflow-x:clip;padding-bottom:132px}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:clamp(38px,7vw,60px);line-height:1.02;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+h3{font-size:20px;line-height:1.2;font-weight:700}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.ic{max-width:1160px;margin:auto}
+#ust{background:#2b1a3d;color:#fff6e4;padding-bottom:28px}
+#ust p{max-width:60ch;margin-top:12px;font-size:18px}
+#serit{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:26px max(5vw,16px) 8px;margin:0 calc(-1*max(5vw,16px));scrollbar-width:thin;scrollbar-color:#8d74a8 transparent}
+#serit a{flex:0 0 min(44vw,210px);scroll-snap-align:start;scroll-margin-left:16px;color:inherit;text-decoration:none;font-weight:700;text-align:center;line-height:1.2}
+#serit svg{border-radius:18px;margin-bottom:8px}
+svg{display:block;width:100%;height:auto}
+.koy{background:var(--zemin);color:var(--yazi,#2b1a3d)}
+.koy .ic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.koy:nth-of-type(odd) .resim{order:2}
+.resim svg{border-radius:28px;box-shadow:0 0 0 5px var(--ink),0 14px 0 5px rgb(43 26 61/.35)}
+.koy .fikir{font-size:19px;line-height:1.45;margin:12px 0 22px;max-width:46ch}
+.koy dl{display:grid;gap:14px;margin:0 0 24px}
+.koy dt{font-weight:800;font-size:18px;line-height:1.25}
+.koy dd{margin:1px 0 0;max-width:52ch}
+button{font:inherit;font-weight:700;color:var(--ink);cursor:pointer;min-height:48px;border:0;border-radius:16px;padding:8px 20px;background:#fff6e4;box-shadow:0 0 0 3px var(--ink),0 6px 0 3px var(--ink)}
+button:active{translate:0 3px}
+button[aria-pressed=true]{background:var(--sari)}
+button:focus-visible,a:focus-visible,label:has(:focus-visible){outline:4px solid #fff;outline-offset:5px}
+#hareket{background:#ffd76a}#zorluk{background:#ff8f6b}
+.sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px;margin-top:26px}
+.sec label{display:grid;grid-template-rows:auto auto 1fr;gap:8px;padding:16px;border-radius:24px;background:#fff6e4;box-shadow:0 0 0 3px var(--ink);cursor:pointer;align-content:start}
+.sec label:has(:checked){box-shadow:0 0 0 6px var(--ink),0 10px 0 6px rgb(43 26 61/.35)}
+.sec label span{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:700;line-height:1.2}
+.sec input{width:22px;height:22px;flex:none;accent-color:#6a2fb8;margin:0}
+.sec svg{border-radius:14px}
+.giris{max-width:62ch;margin-top:12px;font-size:18px}
+.sayi{display:grid;gap:10px;margin:26px 0 4px;max-width:760px}
+.sayi div{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;font-weight:700}
+.sayi i{display:flex;align-items:center;height:30px;border-radius:9px;background:var(--ink);color:#fff6e4;font-style:normal;padding:0 10px;position:relative}
+.sayi i b{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:#ffcb3d;color:var(--ink);padding:0 10px;display:flex;align-items:center}
+.sayi i u{margin-left:auto;text-decoration:none}
+#zorluk ul{padding-left:22px;max-width:64ch;display:grid;gap:6px;margin-top:22px}
+#cubuk{position:fixed;inset:auto 0 0;background:#fff6e4;box-shadow:0 -4px 0 var(--ink);padding:10px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+#cubuk .ic{display:flex;gap:16px;align-items:center;justify-content:space-between}
+#ozet{line-height:1.3;font-weight:600;font-size:15px}
+#cubuk button{flex:none;background:var(--sari);margin-bottom:6px}
+@media(max-width:760px){.koy .ic{grid-template-columns:minmax(0,1fr);gap:26px}.koy:nth-of-type(odd) .resim{order:0}}
+</style>
+</head>
+<body>
+<header class="band" id="ust"><div class="ic">
+  <h1>Sekiz köy, beş bölüm</h1>
+  <p>Kareli arenalar gidiyor. Her bölüm; evleri, eğri sokakları ve kendi tehlikesi olan bir köy oluyor. Haritalar kuş bakışı taslak, oyunda hepsi 3B olacak. Beğendiğin beş köyü seç.</p>
+  <nav id="serit" aria-label="Köyler"></nav>
+</div></header>
+<main id="koyler"></main>
+<section class="band" id="hareket"><div class="ic">
+  <h2>Karakter nasıl hareket etsin?</h2>
+  <p class="giris">Izgarayı bırakmanın iki yolu var. Önerim serbest dolaşım: köy hissini asıl o verir. Karşılığında artı biçimli patlama yerini yuvarlak patlamaya bırakır.</p>
+  <div class="sec" id="hareketSec"></div>
+</div></section>
+<section class="band" id="zorluk"><div class="ic">
+  <h2>Ne kadar zor olsun?</h2>
+  <p class="giris">Şimdiki bölümlerde az düşman var ve hiçbir şey seni acele ettirmiyor. Önerdiğim düşman sayıları:</p>
+  <div class="sayi" id="sayi"></div>
+  <ul>
+    <li><b>Yuvalar:</b> Düşmanlar yuvalarından yeniden çıkar. Yuvayı bombalamadan rahat yok.</li>
+    <li><b>Kuşatma:</b> Kovalayanlar arkandan gelmek yerine yolunu iki yandan keser.</li>
+    <li><b>Köyün tehlikesi:</b> Yangın, gelgit, vagon ya da lav bekleyeni cezalandırır.</li>
+    <li><b>Boss evreleri:</b> Canı yarıya inince yeni saldırı açar ve alan daralır.</li>
+  </ul>
+  <div class="sec" id="zorlukSec"></div>
+</div></section>
+<div id="cubuk"><div class="ic"><div id="ozet" role="status"></div><button type="button" id="kopyala">Seçimi kopyala</button></div></div>
+<script>
+{
+const M='#2b1a3d';
+// ---- Çizim parçaları. Koordinatlar 400 x 560; (x, y) parçanın yere bastığı nokta.
+const gol=(x,y,rx,ry=rx*.4)=>`<ellipse cx="${x+rx*.22}" cy="${y}" rx="${rx}" ry="${ry}" fill="#1c0f33" opacity=".24"/>`;
+const P=(d,f,ek='')=>`<path d="${d}" fill="${f}" ${ek}/>`;
+const C=(x,y,r,f,ek='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ek}/>`;
+const yol=(d,w,ic,dis)=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${dis}" stroke-width="${w+9}"/><path d="${d}" stroke="${ic}" stroke-width="${w}"/></g>`;
+const alan=(d,ic,dis)=>`<path d="${d}" fill="${ic}" stroke="${dis}" stroke-width="5" stroke-linejoin="round"/>`;
+const T=(x,y,k,s)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const ev={
+ cati:(x,y,k,c,d,w='#ffe9c4',w2='#dcb68a')=>gol(x,y,34*k,11*k)+T(x,y,k,P('M-25 0V-26H25V0Z',w)+P('M5 0V-26H25V0Z',w2)+P('M-7 0v-13a7 7 0 0 1 14 0V0Z','#7a4327')+C(-16,-14,4.500,'#6fd3f2')+C(16,-14,4.500,'#58b4dc')+P('M-33-22 -17-52H17L33-22Z',c)+P('M6-22 9-52H17L33-22Z',d)+P('M-33-22H33V-18H-33Z',d)+P('M-24-60h9v18h-9z','#a5705a')),
+ kubbe:(x,y,k,c,d)=>gol(x,y,31*k,10*k)+T(x,y,k,P('M-27 0V-24H27V0Z','#fbe2b4')+P('M6 0V-24H27V0Z','#dfb27f')+P('M-7 0v-12a7 7 0 0 1 14 0V0Z','#6a3b4c')+P('M-23-24a23 24 0 0 1 46 0Z',c)+P('M7-47a23 24 0 0 1 16 23H9Z',d)+P('M-1.500-56h3v10h-3z','#ffcb3d')+P('M-30-27H30V-21H-30Z',d)),
+ duz:(x,y,k,c)=>gol(x,y,33*k,10*k)+T(x,y,k,P('M-29 0V-40H29V0Z','#f0bd80')+P('M10 0V-40H29V0Z','#cf9462')+P('M-32-46H32V-37H-32Z','#ffdda6')+P('M-26-36l-4 16h34l-3-16z',c)+P('M-15-36l-2 16h9V-36z','#fff3da')+P('M-20 0v-15h14V0z','#7a4327')+P('M13-26h9v9h-9z','#5b3550')),
+ mantar:(x,y,k,c,d)=>gol(x,y,28*k,9*k)+T(x,y,k,P('M-15 0C-13-12-15-20-13-30H13C15-20 13-12 15 0Z','#f6e6cf')+P('M4 0C6-14 5-20 5-30H13C15-20 13-12 15 0Z','#cdb3b4')+P('M-6 0v-10a6 6 0 0 1 12 0V0Z','#54305a')+P('M-35-26C-34-54-14-64 0-64S34-54 35-26C20-18-20-18-35-26Z',c)+P('M8-63C24-58 34-48 35-26 28-22 18-21 10-20 20-34 18-52 8-63Z',d)+C(-17,-39,6,'#fff3dc')+C(3,-50,5,'#fff3dc')+C(8,-31,4,'#fff3dc')),
+ iglo:(x,y,k)=>gol(x,y,31*k,10*k)+T(x,y,k,P('M-30 0C-30-26-16-40 0-40S30-26 30 0Z','#fff')+P('M9-39C22-35 30-22 30 0H16C20-14 18-28 9-39Z','#bcd6f4')+P('M-10 0v-9a10 10 0 0 1 20 0V0Z','#4b6db0')+'<path d="M-28-13H-12M12-13H28M-22-26H22" stroke="#a9c6ea" stroke-width="2.500" fill="none"/>'),
+};
+const agac=(x,y,k=1,c='#4fb04a',d='#2f7f4b')=>gol(x,y,17*k)+T(x,y,k,P('M-4 0V-16H4V0Z','#8a5236')+C(0,-28,19,d)+C(-4,-32,15,c)+C(-8,-37,6,'#fff','opacity=".22"'));
+const cam=(x,y,k=1,kar)=>gol(x,y,15*k)+T(x,y,k,P('M-4 0V-10H4V0Z','#7a4a34')+P('M-19-8 0-34 19-8Z','#1f7f78')+P('M-15-23 0-47 15-23Z','#2c9a88')+P('M-10-38 0-58 10-38Z','#41b698')+(kar?P('M-10-38 0-58 10-38 4-42 0-37-4-42Z','#fff')+P('M-15-23-8-34-3-28 3-33 8-28 9-33 15-23 8-26 0-22-8-26Z','#fff'):''));
+const palmiye=(x,y,k=1)=>gol(x,y,14*k)+T(x,y,k,'<path d="M0 0Q8-20 3-42" stroke="#a5683f" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M3-42q-20-12-27 5M3-42q-8-20-24-16M3-42q6-20 22-17M3-42q21-10 27 7M3-42q3 10-4 17" stroke="#3aa65a" stroke-width="8" fill="none" stroke-linecap="round"/>');
+const kaya=(x,y,k=1,c='#b9a79f',d='#85737a')=>gol(x,y,17*k)+T(x,y,k,P('M-18 0-13-15-2-21 11-16 18 0Z',d)+P('M-18 0-13-15-2-21 3-10-4 0Z',c));
+const sandik=(x,y)=>gol(x,y,11,4)+P(`M${x-10} ${y}v-18h20v18z`,'#e88b2d')+`<path d="M${x-10} ${y}v-18h20v18zM${x-10} ${y}l20-18" stroke="#8a4320" stroke-width="2.500" fill="none"/>`;
+const saman=(x,y)=>gol(x,y,12,4)+P(`M${x-12} ${y}v-9a12 9 0 0 1 24 0v9z`,'#f3c03c')+`<path d="M${x-12} ${y-5}h24M${x-4} ${y}v-17M${x+5} ${y}v-17" stroke="#b97c22" stroke-width="2" fill="none"/>`;
+const varil=(x,y,c='#b9653a')=>gol(x,y,10,4)+P(`M${x-8} ${y}q-4-10 0-20h16q4 10 0 20z`,c)+`<path d="M${x-10} ${y-5}h20M${x-10} ${y-15}h20" stroke="#ffd27a" stroke-width="2.500"/>`;
+const testi=(x,y)=>gol(x,y,9,3)+P(`M${x-4} ${y}q-9-9 0-16v-4h8v4q9 7 0 16z`,'#d9643c')+`<path d="M${x-7} ${y-9}h14" stroke="#ffe2b0" stroke-width="2.500"/>`;
+const oyuncu=(x,y0)=>{const y=Math.min(y0,530);return gol(x,y,12,5)+T(x,y,1,P('M-8 0V-10H8V0Z','#19b0a8')+C(0,-18,13,'#ffc997')+P('M-14-17a14 14 0 0 1 28 0q-14-8-28 0Z','#ffcb2d')+C(-5,-15,2.500,M)+C(5,-15,2.500,M)+P('M-4-9h8q-4 5-8 0z','#8a1f3a')+P('M-2-38h4v8h-4z','#fff0cf')+C(0,-39,4,'#ff7a1a'))};
+const dus=(x,y,t)=>{const [c,y2,g]={t:['#ff4a8d','#3fae3f','#fff'],p:['#7436e0','#6fcb3c','#ffe08a'],b:['#8fdb3d','#1f8a4a','#fff']}[t];return gol(x,y,11,4)+C(x,y-11,11.500,c)+P(`M${x-8} ${y-20}l3-8 5 5 5-5 3 8z`,y2)+C(x-4,y-12,3.500,g)+C(x+4,y-12,3.500,g)+C(x-4,y-11,1.700,M)+C(x+4,y-11,1.700,M)+(t==='p'?`<path d="M${x-9} ${y-18}l7 3M${x+9} ${y-18}l-7 3" stroke="${M}" stroke-width="2.500"/>`:'')};
+const yuva=(x,y)=>gol(x,y,16,6)+P(`M${x-17} ${y}q0-22 17-22t17 22z`,'#6b4360')+P(`M${x-8} ${y}q0-12 8-12t8 12z`,'#1c0f33')+C(x-3,y-5,1.800,'#ff5a4a')+C(x+3,y-5,1.800,'#ff5a4a');
+const yazi=(x,y,s,a='middle')=>`<text x="${x}" y="${Math.min(y,548)}" text-anchor="${a}" font-size="15.500" font-weight="800" fill="#fff" stroke="${M}" stroke-width="4.500" stroke-linejoin="round" paint-order="stroke">${s}</text>`;
+const anahtar=(x,y,zincir)=>C(x,y-10,19,'#ffe98a','opacity=".5"')+`<g stroke="${M}" stroke-width="2" fill="${zincir?'#a9a2b8':'#ffc21f'}"><path d="M${x-3} ${y-12}h6v18h7v5h-13z"/><circle cx="${x}" cy="${y-17}" r="8"/></g>`+C(x,y-17,3,M);
+const kapi=(x,y)=>gol(x,y,17,5)+P(`M${x-17} ${y}v-20a17 17 0 0 1 34 0v20z`,'#8a4be0')+P(`M${x-10} ${y}v-19a10 10 0 0 1 20 0v19z`,'#9a5230')+C(x,y-11,4,'#ffc21f');
+const boss=(x,y,t)=>gol(x,y,29,10)+(t==='k'?T(x,y,1,C(0,-26,27,'#2f86c4')+P('M0-53a27 27 0 0 1 0 54q16-26 0-54z','#1f5a99')+P('M-29-30h58v8h-58z','#ffa445')+P('M-15-15h30v10h-30z','#ff7a14')+P('M-16-52q16-12 32 0z','#55b2e8')+C(-9,-36,5,'#fff0c0')+C(9,-36,5,'#fff0c0')+C(-8,-35,2.500,M)+C(8,-35,2.500,M)+`<path d="M-18-46l14 6M18-46l-14 6" stroke="${M}" stroke-width="5" stroke-linecap="round"/>`+C(-31,-16,9,'#5a4a78')+C(31,-16,9,'#5a4a78'))
+ :T(x,y,1,P('M-26 0Q-24-32 0-34T26 0Z','#1f9f98')+P('M-5-2h10v-30h-10z','#ff5470')+P('M-15-30v-26h30v26q-15 8-30 0z','#fff0cf')+P('M-17-54l3-13 7 7 7-10 7 10 7-7 3 13z','#ffc21f')+C(-6,-44,4,'#fff')+C(6,-44,4,'#fff')+C(-6,-43,2,'#d1202a')+C(6,-43,2,'#d1202a')+`<path d="M-12-51l8 4M12-51l-8 4M-13-32q8-8 13 0 5-8 13 0" stroke="${M}" stroke-width="3" fill="none" stroke-linecap="round"/>`+P('M0-92q15 14 7 27h-14q-8-12 7-27z','#ff7a1a')+P('M0-80q7 8 3 15h-6q-3-6 3-15z','#ffe25a')));
+const alev=(x,y,k=1)=>T(x,y,k,P('M0-30q14 13 10 23-3 8-10 8t-10-8q-3-8 4-13 0 5 3 5 4-5 3-15z','#ff5a1c')+P('M1-16q6 7 4 12-2 4-5 4t-5-4q0-5 6-12z','#ffe25a'));
+const ok=(d,c='#fff')=>`<path d="${d}" fill="none" stroke="${M}" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 13"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4.500" stroke-linecap="round" stroke-dasharray="1 13"/>`;
+const cit=(d)=>`<path d="${d}" fill="none" stroke="#8a4a2c" stroke-width="9" stroke-dasharray="4 7"/><path d="${d}" fill="none" stroke="#d99a5b" stroke-width="4"/>`;
+const kopru=(x1,y1,x2,y2,w=26)=>{const L=Math.hypot(x2-x1,y2-y1);return `<g transform="translate(${x1} ${y1}) rotate(${Math.atan2(y2-y1,x2-x1)*57.3})"><rect y="${-w/2}" width="${L}" height="${w}" fill="#7c4530"/>${Array.from({length:Math.floor(L/9)},(_,i)=>`<rect x="${i*9+1}" y="${-w/2+2}" width="7" height="${w-4}" rx="1.500" fill="${i%3?'#d99757':'#c47f45'}"/>`).join('')}<path d="M0 ${-w/2}H${L}M0 ${w/2}H${L}" stroke="#5b2f27" stroke-width="3.500"/></g>`};
+const benek=(n,c,r,t=7,o=.5)=>{let s=t,out='';const R=()=>(s=(s*48271)%2147483647)/2147483647;R();for(let i=0;i<n;i++)out+=`<ellipse cx="${(R()*400).toFixed()}" cy="${(R()*560).toFixed()}" rx="${(r*(.6+R())).toFixed(1)}" ry="${(r*.5*(.6+R())).toFixed(1)}"/>`;return `<g fill="${c}" opacity="${o}">${out}</g>`};
+// Yere basan parçalar uzaktan yakına çizilir: [y, svg]
+const dik=(l)=>l.map(([f,...a])=>[a[1],f(...a)]).sort((a,b)=>a[0]-b[0]).map((x)=>x[1]).join('');
+const E=ev;
+
+const KOYLER=[
+{id:'degirmen',ad:'Değirmen Köyü',renk:'#f2c14b',
+ fikir:'Tepedeki dev değirmenin çevresinde dönen bir köy. Patlattığın bomba kuru başağı tutuşturur, rüzgâr yangını üstüne sürer.',
+ duzen:'Ortada halka yol, dışarı uzanan üç eğri sokak. Çıkış, anahtarın tam karşı ucunda.',
+ tehlike:'Yangın tarladan tarlaya sıçrar. Doğru yakarsan düşmanları da temizler.',kir:'Saman balyası, araba, çit',
+ ciz(){return `<rect width="400" height="560" fill="#9ccb4a"/>`+benek(60,'#86b83d',16)+
+ alan('M-10 300Q40 280 96 306T112 400Q60 440-10 420Z','#eebb3a','#c98d27')+alan('M290 300Q350 280 420 300V430Q340 440 296 396Z','#eebb3a','#c98d27')+alan('M250-10H420V90Q330 110 262 60Z','#eebb3a','#c98d27')+
+ `<g stroke="#d49a2a" stroke-width="4" stroke-dasharray="3 9"><path d="M4 320H96M4 342H108M4 364H112M4 386H108M302 318H396M298 340H396M298 362H396M306 384H396M270 20H396M276 42H396M296 64H396"/></g>`+
+ yol('M200 580C200 520 150 500 190 450S200 400 200 372',44,'#f0d69a','#c79f5d')+yol('M200 158A107 107 0 1 0 200.100 158M112 208C60 180 90 110 40 84M290 214C350 190 300 130 350 116M300 300C340 280 380 270 420 262',42,'#f0d69a','#c79f5d')+
+ C(200,265,64,'#7fb23c')+C(196,260,56,'#a8d957')+
+ dik([[E.cati,130,130,1,'#e2553f','#a9303f'],[E.cati,216,128,.95,'#e2553f','#a9303f'],[E.cati,60,250,1,'#e2553f','#a9303f'],[E.cati,350,236,1,'#c9473d','#8f2a3c'],[E.cati,104,486,1.050,'#e2553f','#a9303f'],[E.cati,296,500,1.100,'#c9473d','#8f2a3c'],[agac,30,180],[agac,378,190],[agac,266,122,.9],[agac,40,480,1.100],[agac,364,490,1.200],[agac,242,470,.8],[agac,150,60,1.100],[agac,196,54,.9],
+ [saman,120,300],[saman,278,300],[saman,300,216],[saman,96,196],[saman,204,440],[saman,184,452],[saman,330,130],[dus,150,190,'t'],[dus,252,180,'p'],[dus,276,350,'p'],[dus,128,340,'t'],[dus,92,176,'p'],[yuva,386,276],[oyuncu,196,530],[anahtar,354,112],[kapi,36,92],
+ [(x,y)=>gol(x,y,32,11)+T(x,y,1,P('M-24 0-16-62H16L24 0Z','#fff0d2')+P('M4 0V-62H16L24 0Z','#d9b18a')+P('M-20-60Q0-92 20-60Z','#e2553f')+P('M-8 0v-14a8 8 0 0 1 16 0V0Z','#7a4327')+`<g transform="translate(0 -62) rotate(24)">${[0,90,180,270].map(a=>`<g transform="rotate(${a})"><rect x="-2.500" y="-62" width="5" height="62" fill="#7a4327"/><rect x="2" y="-60" width="15" height="42" fill="#fff8e6" stroke="#c98d5b" stroke-width="2.500"/></g>`).join('')}</g>`+C(0,-62,6,'#7a4327')),200,290],
+ [alev,34,352,1.200],[alev,62,338],[alev,78,372,1.100]])+ok('M92 356Q118 350 140 372','#ffe25a')+
+ yazi(196,552,'Başlangıç')+yazi(346,142,'Anahtar')+yazi(44,114,'Kapı')+yazi(56,412,'Yangın yayılır')}},
+{id:'liman',ad:'Liman Köyü',renk:'#55c5d8',
+ fikir:'Yarısı karada, yarısı kazıklar üstünde bir balıkçı köyü. Sular yükselince alçak iskeleler batar, yollar değişir.',
+ duzen:'Kıyıda dar bir sokak, denize uzanan çatal iskeleler ve bağlı tekneler. Tekneler köprü olur.',
+ tehlike:'Gelgit 20 saniyede bir döner. Yanlış iskelede kalan ıslanır ve can kaybeder.',kir:'Fıçı, balık kasası, ağ',
+ ciz(){return `<rect width="400" height="560" fill="#2fa9cf"/>`+benek(50,'#5cc8e2',20,9,.55)+
+ alan('M-10-10H190C170 60 118 90 124 160S70 260 96 330 40 430 100 470 210 520 200 580H-10Z','#f3d795','#fff3cf')+alan('M-10-10H110C100 60 60 100 64 170S20 270 36 340-4 420 30 480 120 540 110 580H-10Z','#8fc955','#6fa944')+
+ yol('M150 570C160 510 74 470 70 400S110 290 84 220 120 100 150 40',38,'#e7bd78','#c08f55')+
+ kopru(86,214,250,196,32)+kopru(240,200,250,60,28)+kopru(240,196,372,250,28)+kopru(74,392,230,380,32)+kopru(220,384,300,330,26)+kopru(214,378,330,470,28)+kopru(346,250,350,140,26)+
+ `<g opacity=".55" fill="#2fa9cf"><path d="M252 316l60 8-4 26-64 4zM300 430l44 24-8 34-60-40z"/></g>`+
+ dik([[E.cati,40,150,1,'#3f7fd0','#27509a','#fff','#cfdcec'],[E.cati,24,254,1,'#ff8a5a','#c9503e','#fff','#cfdcec'],[E.cati,28,400,1.050,'#3f7fd0','#27509a','#fff','#cfdcec'],[E.cati,60,526,1.100,'#ff8a5a','#c9503e','#fff','#cfdcec'],[E.cati,70,60,1,'#ffcb3d','#cf8a2a','#fff','#cfdcec'],[E.cati,290,190,.95,'#ff8a5a','#c9503e','#fff','#cfdcec'],[E.cati,160,378,.9,'#ffcb3d','#cf8a2a','#fff','#cfdcec'],
+ [varil,124,216],[varil,190,208],[varil,250,150],[varil,310,232],[sandik,270,358],[sandik,214,392],[varil,290,446],[sandik,84,300],[varil,96,112],[dus,246,112,'b'],[dus,330,246,'p'],[dus,110,398,'p'],[dus,84,350,'t'],[dus,250,410,'t'],[dus,160,212,'p'],[yuva,320,484],[oyuncu,148,540],[anahtar,350,166],[kapi,250,62],
+ [(x,y)=>P(`M${x-34} ${y-12}h68q-6 22-20 22h-28q-14 0-20-22z`,'#d2473d')+P(`M${x-34} ${y-12}h68l-2 7h-64z`,'#fff')+P(`M${x-2} ${y-60}h4v48h-4z`,'#7a4327')+P(`M${x+4} ${y-58}q28 20 24 42h-24z`,'#fff6e4'),350,360],
+ [(x,y)=>P(`M${x-26} ${y-10}h52q-5 18-15 18h-22q-10 0-15-18z`,'#ffb62e')+P(`M${x-26} ${y-10}h52l-2 6h-48z`,'#fff'),196,290],
+ [(x,y)=>gol(x,y,16,6)+T(x,y,1,P('M-13 0-9-60H9L13 0Z','#fff')+P('M-12-14-10-30H10L12-14ZM-9.500-44-9-56H9L9.500-44Z','#e2453d')+P('M-8-60h16v-12h-16z','#ffe25a')+P('M-11-72 0-86 11-72Z','#27509a')),366,60]])+
+ yazi(148,562,'Başlangıç')+yazi(352,190,'Anahtar')+yazi(250,84,'Kapı')+yazi(318,326,'Batan iskele')}},
+{id:'maden',ad:'Maden Köyü',renk:'#c9774f',boss:'Kazanbaş',
+ fikir:'Uçurumlar arasında, ray üstünde yaşayan bir köy. Kömür vagonları durmadan döner ve önüne geleni ezer.',
+ duzen:'Üç kat teras, terasları bağlayan rampalar ve iki tünel. En tepede dökümhane avlusu: boss alanı.',
+ tehlike:'Vagona bomba bırakırsan taşır. Uzaktaki yuvayı ya da boss\'u böyle vurursun.',kir:'Kaya yığını, cevher, sandık',
+ ciz(){return `<rect width="400" height="560" fill="#8f4a40"/>`+benek(60,'#7a3c3a',18)+
+ alan('M40 20Q200-20 364 24T380 170Q200 214 26 172Z','#dba06a','#5f2f38')+alan('M-10 236Q120 200 250 232T420 220V350Q300 380 180 350T-10 366Z','#d08f5c','#5f2f38')+alan('M-10 420Q130 396 220 420T420 400V580H-10Z','#c58253','#5f2f38')+
+ yol('M200 190V240M80 350V430M326 356V420',40,'#e9bd85','#a2643f')+
+ `<g fill="none"><path id="ray" d="M-10 300C90 270 150 330 230 296S330 260 420 300M330 580C340 500 250 500 250 460S360 440 420 450" stroke="#5a3040" stroke-width="26" stroke-dasharray="6 9"/><path d="M-10 290C90 260 150 320 230 286S330 250 420 290M-10 310C90 280 150 340 230 306S330 270 420 310M320 580C330 510 240 500 240 460S360 430 420 440M340 580C350 490 260 495 260 462S360 450 420 460" stroke="#e8dcef" stroke-width="4"/></g>`+
+ dik([[E.cati,60,120,1.100,'#6b4a7c','#43305a','#e8b88a','#b97d5e'],[E.cati,350,120,1,'#6b4a7c','#43305a','#e8b88a','#b97d5e'],[E.cati,150,262,.95,'#3f8f9a','#27616f','#e8b88a','#b97d5e'],[E.cati,310,250,.9,'#6b4a7c','#43305a','#e8b88a','#b97d5e'],[E.cati,150,510,1.150,'#3f8f9a','#27616f','#e8b88a','#b97d5e'],[E.cati,40,540,1,'#6b4a7c','#43305a','#e8b88a','#b97d5e'],
+ [kaya,20,230,1.300,'#b8705a','#7a3c3a'],[kaya,384,214,1.300,'#b8705a','#7a3c3a'],[kaya,130,404,1.200,'#b8705a','#7a3c3a'],[kaya,270,400,1.100,'#b8705a','#7a3c3a'],[kaya,120,60,1,'#b8705a','#7a3c3a'],[kaya,290,66,1,'#b8705a','#7a3c3a'],
+ [sandik,200,218],[sandik,80,390],[sandik,100,346],[sandik,326,392],[varil,236,350],[varil,60,264],[sandik,216,452],[varil,360,350],[sandik,96,460],[dus,120,330,'t'],[dus,260,336,'p'],[dus,46,366,'p'],[dus,370,266,'b'],[dus,60,470,'p'],[dus,300,540,'t'],[yuva,206,410],[oyuncu,226,540],[anahtar,200,42,1],[kapi,370,530],[(x,y)=>boss(x,y,'k'),200,136],
+ [(x,y)=>P(`M${x-22} ${y-24}h44l-6 24h-32z`,'#3f6fa8')+P(`M${x-19} ${y-24}q19-18 38 0z`,'#2b1a3d')+C(x-12,y+2,6,'#e8dcef')+C(x+12,y+2,6,'#e8dcef')+C(x+4,y-29,5,'#ff7a1a'),190,306],
+ [(x,y)=>P(`M${x-26} ${y+18}v-34a26 26 0 0 1 52 0v34z`,'#5f2f38')+P(`M${x-17} ${y+18}v-32a17 17 0 0 1 34 0v32z`,'#1c0f33'),10,300],[(x,y)=>P(`M${x-26} ${y+18}v-34a26 26 0 0 1 52 0v34z`,'#5f2f38')+P(`M${x-17} ${y+18}v-32a17 17 0 0 1 34 0v32z`,'#1c0f33'),390,300]])+
+ ok('M222 290Q270 262 330 270','#ffe25a')+yazi(226,558,'Başlangıç')+yazi(200,68,'Zincirli anahtar')+yazi(364,552,'Kapı')+yazi(200,166,'Kazanbaş')+yazi(176,334,'Vagon')+yazi(48,336,'Tünel')}},
+{id:'mantar',ad:'Mantar Köyü',renk:'#4b3f8f',yazi:'#fff6e4',
+ fikir:'Bataklıkta, geceleyin ışıldayan bir köy. Yalnızca fenerlerin ve kendi fitilinin aydınlattığı yeri görürsün.',
+ duzen:'Kütük köprülerle bağlı düzensiz adalar. Ada seçimi yolu belirler, geri dönüş hep var.',
+ tehlike:'Zıpzıp mantarlar bombanı geri fırlatır. Karanlıkta yalnızca düşman gözleri parlar.',kir:'Çürük kütük, küçük mantar',
+ ciz(){const isik=[[196,500,74],[96,392,62],[300,360,66],[190,268,70],[72,170,58],[330,170,62],[206,86,64]];return `<rect width="400" height="560" fill="#2c4a6e"/>`+benek(46,'#3a6284',20,5,.6)+
+ kopru(190,470,110,410,24)+kopru(220,460,290,380,24)+kopru(120,370,180,290,24)+kopru(280,330,210,280,24)+kopru(160,250,84,190,24)+kopru(230,250,320,190,24)+kopru(90,150,180,96,24)+
+ ['M130 500Q130 450 196 452T268 500 200 548 130 500Z','M34 392Q40 340 98 342T152 396 96 440 34 392Z','M236 360Q240 300 304 306T366 366 300 412 236 360Z','M118 268Q126 214 192 216T264 270 190 318 118 268Z','M16 168Q24 122 76 124T128 172 72 212 16 168Z','M272 168Q284 116 334 120T390 172 330 216 272 168Z','M140 86Q148 38 208 40T272 86 204 126 140 86Z'].map(d=>alan(d,'#5a8f5e','#2f5f5a')).join('')+
+ dik([[E.mantar,168,480,1,'#ff5f7a','#c02f62'],[E.mantar,62,384,1,'#ff9a3d','#cf5a35'],[E.mantar,336,352,1.050,'#b56bff','#7436c0'],[E.mantar,158,262,1,'#ff5f7a','#c02f62'],[E.mantar,40,166,.9,'#b56bff','#7436c0'],[E.mantar,362,166,.95,'#ff9a3d','#cf5a35'],[E.mantar,238,76,.95,'#ff5f7a','#c02f62'],
+ [sandik,140,430],[sandik,250,424],[sandik,152,330],[sandik,246,304],[sandik,126,224],[sandik,276,222],[sandik,136,124],[dus,120,398,'p'],[dus,268,376,'b'],[dus,214,290,'p'],[dus,92,190,'t'],[dus,356,196,'p'],[dus,222,108,'b'],[yuva,308,398],[oyuncu,216,512],[anahtar,314,160],[kapi,176,72],
+ [(x,y)=>gol(x,y,14,5)+P(`M${x-5} ${y}v-14h10v14z`,'#f6e6cf')+P(`M${x-18} ${y-10}q2-20 18-20t18 20z`,'#3fe0c8')+C(x-6,y-18,3,'#fff')+C(x+6,y-16,3,'#fff'),82,424],[(x,y)=>gol(x,y,14,5)+P(`M${x-5} ${y}v-14h10v14z`,'#f6e6cf')+P(`M${x-18} ${y-10}q2-20 18-20t18 20z`,'#3fe0c8')+C(x-6,y-18,3,'#fff')+C(x+6,y-16,3,'#fff'),196,238]])+
+ `<defs><mask id="gece"><rect width="400" height="560" fill="#fff"/>${isik.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#delik)"/>`).join('')}</mask><radialGradient id="delik"><stop offset=".35" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient></defs><rect width="400" height="560" fill="#120a35" opacity=".72" mask="url(#gece)"/>`+
+ yazi(200,538,'Başlangıç')+yazi(314,184,'Anahtar')+yazi(176,94,'Kapı')+yazi(82,444,'Zıpzıp mantar')}},
+{id:'yanardag',ad:'Yanardağ Köyü',renk:'#e2583a',boss:'Fitilhan',
+ fikir:'Yanardağa sarılmış, kara taştan bir köy. Aşağıdan lav yükselir; geriye dönüş yok, tek yön yukarı.',
+ duzen:'Dağı dolanan sarmal yol, iki kestirme ve tepede Fitilhan\'ın kale avlusu.',
+ tehlike:'Lav alt mahalleleri sırayla yutar. Boss avlusuna varınca durur.',kir:'Soğumuş lav, küp, barikat',
+ ciz(){return `<rect width="400" height="560" fill="#3b1f3f"/>`+benek(50,'#4d2a4a',20)+
+ alan('M200 20C300 20 420 300 440 580H-40C-20 300 100 20 200 20Z','#5f3a56','#2a1230')+
+ `<path d="M-10 530Q60 500 130 522T270 516 410 528V570H-10Z" fill="#ff5a1c"/><path d="M-10 546Q70 520 140 540T280 534 410 546V570H-10Z" fill="#ffc23d"/>`+
+ yol('M60 496C160 520 340 510 350 430S60 420 56 340 330 330 318 262 110 262 120 200',42,'#b89aa8','#2a1230')+yol('M200 418V350M196 335V268',24,'#8f7086','#2a1230')+
+ `<ellipse cx="200" cy="132" rx="122" ry="78" fill="#2a1230"/><ellipse cx="200" cy="126" rx="114" ry="70" fill="#c7a9b2"/><path d="M92 112A114 70 0 0 1 308 112" fill="none" stroke="#7a4a63" stroke-width="16" stroke-dasharray="15 6"/>`+
+ `<path d="M330 40Q300 90 340 140T330 230 380 320 372 440" fill="none" stroke="#ff7a1c" stroke-width="13" stroke-linecap="round"/><path d="M330 40Q300 90 340 140T330 230 380 320 372 440" fill="none" stroke="#ffd24a" stroke-width="5" stroke-linecap="round"/>`+
+ dik([[E.cati,250,390,.95,'#3f3352','#251a38','#9a7a88','#6f5266'],[E.cati,130,392,.95,'#7a2f45','#4f1c36','#9a7a88','#6f5266'],[E.cati,260,316,.9,'#7a2f45','#4f1c36','#9a7a88','#6f5266'],[E.cati,140,314,.9,'#3f3352','#251a38','#9a7a88','#6f5266'],[E.cati,204,480,1,'#7a2f45','#4f1c36','#9a7a88','#6f5266'],[E.cati,40,440,1,'#3f3352','#251a38','#9a7a88','#6f5266'],[E.cati,60,250,.9,'#7a2f45','#4f1c36','#9a7a88','#6f5266'],
+ [kaya,30,330,1.200,'#7a5a72','#3a2244'],[kaya,374,480,1.200,'#7a5a72','#3a2244'],[kaya,30,150,1.200,'#7a5a72','#3a2244'],[kaya,60,70,1,'#7a5a72','#3a2244'],[sandik,150,508],[sandik,330,470],[sandik,300,424],[sandik,200,386],[sandik,80,386],[sandik,96,344],[sandik,196,302],[sandik,300,336],[sandik,220,262],[sandik,120,222],[dus,270,508,'p'],[dus,352,430,'b'],[dus,180,428,'p'],[dus,60,364,'p'],[dus,170,352,'t'],[dus,310,290,'p'],[dus,160,262,'b'],[yuva,322,250],[oyuncu,70,506],[anahtar,200,80,1],[kapi,270,112],[(x,y)=>boss(x,y,'f'),180,174]])+
+ yazi(84,482,'Başlangıç')+yazi(122,84,'Zincirli anahtar')+yazi(280,134,'Kapı')+yazi(236,172,'Fitilhan','start')+yazi(300,552,'Lav yükselir')}},
+{id:'kar',ad:'Kar Köyü',renk:'#9fc9ee',
+ fikir:'Dik yamaçta, donmuş gölün çevresinde bir köy. Buzda sen de kayarsın, bıraktığın bomba da.',
+ duzen:'Aşağıdan yukarı kıvrılan yamaç yolu, ortada geniş buz gölü, tepede kızak pisti.',
+ tehlike:'Çok patlama çığ düşürür: yolu kapatır ama altında kalan düşmanı da yok eder.',kir:'Kar yığını, buz bloğu, kızak',
+ ciz(){return `<rect width="400" height="560" fill="#eaf4ff"/>`+benek(50,'#cfe3f8',20,11,.8)+
+ yol('M90 580C110 500 340 530 340 450S250 400 230 380M120 330C40 300 60 200 150 200S330 200 330 130 200 100 90 90',42,'#c3d6ee','#8fb0dc')+
+ alan('M90 330Q100 250 200 256T334 320 260 404 130 396 90 330Z','#7cc4ee','#fff')+`<path d="M130 320q30-24 64-16M200 372q40 4 70-20M160 356l30 8" stroke="#d8f1ff" stroke-width="5" fill="none" stroke-linecap="round"/>`+
+ P('M300 0H400V90Q350 70 330 40T300 0Z','#fff','stroke="#a9c6ea" stroke-width="4"')+
+ dik([[E.iglo,60,440,1],[E.cati,200,500,1.050,'#d2473d','#93304a','#c98a5e','#93583f'],[E.cati,260,176,1,'#3f7fd0','#27509a','#c98a5e','#93583f'],[E.cati,50,184,1,'#d2473d','#93304a','#c98a5e','#93583f'],[E.iglo,368,390,.9],[E.cati,180,70,.95,'#3f7fd0','#27509a','#c98a5e','#93583f'],
+ [cam,24,260,1,1],[cam,374,230,1.100,1],[cam,30,360,.9,1],[cam,376,300,.9,1],[cam,120,480,1,1],[cam,290,490,1,1],[cam,30,540,1.100,1],[cam,370,540,1.200,1],[cam,250,60,1,1],[cam,30,60,1,1],[cam,200,160,.8,1],
+ [sandik,330,480],[sandik,300,430],[sandik,96,250],[sandik,120,212],[sandik,310,190],[sandik,250,120],[dus,240,526,'t'],[dus,170,330,'p'],[dus,270,340,'p'],[dus,82,300,'b'],[dus,200,216,'p'],[dus,320,150,'b'],[yuva,346,446],[oyuncu,100,540],[anahtar,86,96],[kapi,240,300],
+ [(x,y)=>C(x,y-9,10,M)+C(x-3,y-12,3,'#fff')+alev(x+9,y-17,.4),150,376]])+ok('M166 372Q200 384 236 372')+ok('M340 66Q320 90 326 112','#ffe25a')+
+ yazi(104,560,'Başlangıç')+yazi(90,120,'Anahtar')+yazi(240,322,'Kapı')+yazi(196,404,'Bomba kayar')+yazi(350,50,'Çığ')}},
+{id:'pazar',ad:'Çöl Pazarı',renk:'#f0a95c',
+ fikir:'Birbirine yaslanmış evlerin arasında kaybolunan bir pazar köyü. Tenteyi yakarsan yeni bir geçit açılır.',
+ duzen:'Ortada kuyulu meydan, ona açılan altı dar ve kıvrık sokak. Çıkmazlar bilerek var.',
+ tehlike:'Kum fırtınası görüşü daraltır ve seni rüzgâr yönüne iter. Bombalar da sürüklenir.',kir:'Testi, tezgâh, tente',
+ ciz(){return `<rect width="400" height="560" fill="#d98f55"/>`+benek(40,'#c97c48',18)+
+ yol('M210 580C220 500 160 470 196 350M200 280C130 250 160 170 90 150S60 60 110 40M200 280C260 250 230 170 300 140S350 70 320 30M200 300C110 330 90 390 40 400S30 480 60 510M210 310C290 330 300 400 360 400S370 480 340 510M130 300C80 290 60 260 20 250M280 300C330 290 350 250 390 240',40,'#fbe0a4','#c07a45')+
+ `<ellipse cx="200" cy="312" rx="84" ry="64" fill="#fbe0a4" stroke="#c07a45" stroke-width="5"/><ellipse cx="200" cy="312" rx="62" ry="46" fill="none" stroke="#2aa9a6" stroke-width="5" stroke-dasharray="10 7"/>`+
+ dik([[E.duz,200,120,1.150,'#e2453d'],[E.duz,196,190,1.100,'#2aa9a6'],[E.kubbe,40,216,1,'#2aa9a6','#16737f'],[E.duz,30,120,1,'#e2453d'],[E.kubbe,360,200,1,'#2aa9a6','#16737f'],[E.duz,374,116,.9,'#8a4be0'],[E.duz,34,346,1,'#8a4be0'],[E.duz,372,346,1,'#e2453d'],[E.duz,120,440,1.100,'#2aa9a6'],[E.duz,280,452,1.150,'#e2453d'],[E.kubbe,130,530,1.050,'#ffcb3d','#cf8a2a'],[E.kubbe,284,534,1,'#2aa9a6','#16737f'],[E.kubbe,212,56,.95,'#ffcb3d','#cf8a2a'],
+ [palmiye,106,260],[palmiye,300,262],[palmiye,14,540,1.100],[palmiye,388,546,1.100],
+ [testi,170,268],[testi,150,220],[testi,240,250],[testi,192,440],[testi,186,460],[testi,104,356],[testi,300,366],[testi,80,60],[sandik,340,72],[testi,46,440],[testi,366,440],[dus,144,330,'p'],[dus,256,336,'p'],[dus,112,168,'b'],[dus,286,158,'t'],[dus,56,410,'p'],[dus,350,416,'b'],[dus,40,262,'t'],[yuva,64,520],[oyuncu,212,536],[anahtar,108,48],[kapi,322,46],
+ [(x,y)=>gol(x,y,18,7)+P(`M${x-16} ${y}v-14h32v14z`,'#c98666')+`<ellipse cx="${x}" cy="${y-14}" rx="16" ry="7" fill="#e9b58d"/><ellipse cx="${x}" cy="${y-14}" rx="11" ry="4.500" fill="#1c6f8f"/>`+P(`M${x-15} ${y-14}v-22h3v22zM${x+12} ${y-14}v-22h3v22z`,'#7a4327')+P(`M${x-22} ${y-34} ${x} ${y-48} ${x+22} ${y-34}z`,'#e2453d'),200,320]])+
+ `<g fill="none" stroke="#fff0cd" stroke-width="6" stroke-linecap="round" opacity=".75"><path d="M290 214q30-16 50 0t54-4M300 232q24-10 44 2t50-4M306 250q24-8 40 0"/></g>`+
+ yazi(212,558,'Başlangıç')+yazi(112,72,'Anahtar')+yazi(318,68,'Kapı')+yazi(200,344,'Meydan')+yazi(338,272,'Kum fırtınası')}},
+{id:'agac',ad:'Ağaç Ev Köyü',renk:'#58b368',
+ fikir:'Dev ağaçların tepesinde, ip köprülerle bağlı bir köy. Köprüyü patlatan, peşindekini de yolunu da keser.',
+ duzen:'Yuvarlak platformlar ve üç kat yükseklik. Asansör sepetleri katlar arasında kestirme olur.',
+ tehlike:'Yıkılan köprü geri gelmez. Kendini adada bırakırsan sepeti beklersin, düşmanlar da bekler.',kir:'Köprü, kovan, asma sepet',
+ ciz(){const pl=[[200,490,58],[84,400,50],[316,392,52],[196,300,56],[70,220,48],[332,226,50],[196,120,54],[58,76,42],[344,70,42]];return `<rect width="400" height="560" fill="#1f6b58"/>`+benek(90,'#2c8a63',30,13,.75)+benek(60,'#49a868',18,21,.6)+
+ [[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6],[4,7],[5,8]].map(([a,b])=>kopru(pl[a][0],pl[a][1],pl[b][0],pl[b][1],22)).join('')+
+ pl.map(([x,y,r])=>`<ellipse cx="${x+6}" cy="${y+12}" rx="${r}" ry="${r*.8}" fill="#0e3b3a" opacity=".5"/><ellipse cx="${x}" cy="${y+5}" rx="${r}" ry="${r*.8}" fill="#7c4530"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="#e0a566"/><ellipse cx="${x}" cy="${y}" rx="${r*.72}" ry="${r*.56}" fill="none" stroke="#c4854a" stroke-width="4"/><ellipse cx="${x}" cy="${y}" rx="${r*.4}" ry="${r*.3}" fill="none" stroke="#c4854a" stroke-width="4"/>`).join('')+
+ dik([[E.cati,176,474,.9,'#ff8a3d','#c4502f'],[E.cati,66,392,.85,'#ffcb3d','#cf8a2a'],[E.cati,336,384,.9,'#ff5f7a','#b9335a'],[E.cati,176,288,.95,'#ff8a3d','#c4502f'],[E.cati,52,212,.8,'#ff5f7a','#b9335a'],[E.cati,350,216,.85,'#ffcb3d','#cf8a2a'],[E.cati,220,106,.9,'#ff8a3d','#c4502f'],
+ [varil,140,448],[varil,262,438],[varil,136,350],[varil,256,348],[varil,138,264],[varil,264,264],[varil,130,176],[varil,268,176],[dus,106,418,'b'],[dus,292,414,'p'],[dus,216,320,'p'],[dus,92,236,'t'],[dus,310,246,'p'],[dus,172,140,'b'],[dus,196,150,'p'],[yuva,226,306],[oyuncu,220,508],[anahtar,54,78],[kapi,346,80],
+ [agac,14,320,1.500,'#4fb04a','#1f7350'],[agac,388,320,1.500,'#4fb04a','#1f7350'],[agac,14,540,1.700,'#4fb04a','#1f7350'],[agac,390,540,1.700,'#4fb04a','#1f7350'],[agac,122,40,1.200,'#4fb04a','#1f7350'],[agac,282,40,1.200,'#4fb04a','#1f7350']])+
+ T(134,264,1,alev(0,4,1.100))+yazi(204,534,'Başlangıç')+yazi(56,102,'Anahtar')+yazi(346,102,'Kapı')+yazi(134,290,'Yıkılan köprü')}},
+];
+const ONERI=['degirmen','liman','maden','mantar','yanardag'];
+const cizim={};KOYLER.forEach(k=>cizim[k.id]=k.ciz());
+const svg=(k,m)=>`<svg viewBox="0 0 400 560" ${m?'aria-hidden="true"':`role="img" aria-label="${k.ad} harita şablonu"`} font-family="'Baloo 2',sans-serif">${m?cizim[k.id].replace(/<text.*?<\/text>/g,'').replaceAll('gece','geceM').replaceAll('delik','delikM'):cizim[k.id]}</svg>`;
+const $=i=>document.getElementById(i);
+$('serit').innerHTML=KOYLER.map(k=>`<a href="#${k.id}">${svg(k,1)}${k.ad}</a>`).join('');
+$('koyler').innerHTML=KOYLER.map(k=>`<section class="band koy" id="${k.id}" style="--zemin:${k.renk};${k.yazi?`--yazi:${k.yazi}`:''}"><div class="ic"><div class="resim">${svg(k)}</div><div><h2>${k.ad}</h2><p class="fikir">${k.fikir}</p><dl><div><dt>Yerleşim</dt><dd>${k.duzen}</dd></div><div><dt>Zorlayan şey</dt><dd>${k.tehlike}</dd></div><div><dt>Kırılanlar</dt><dd>${k.kir}</dd></div>${k.boss?`<div><dt>Boss</dt><dd>${k.boss}</dd></div>`:''}</dl><button type="button" data-koy="${k.id}"></button></div></div></section>`).join('');
+
+const zem=`<rect width="300" height="190" fill="#f0d69a"/>`;
+const HAREKET=[['serbest','Serbest dolaşım (önerim)','Joystick ne yöne iterse oraya yürürsün. Patlama yuvarlak yayılır, evlerin ve duvarların arkasına geçmez. En canlı köyler böyle olur; hareket, bomba ve düşman kodu yeniden yazılır.',
+ zem+P('M0 0H130Q120 60 60 66T0 60Z','#8fc955')+P('M300 190H190Q200 140 250 130T300 130Z','#8fc955')+C(150,104,62,'#ff7a1c','opacity=".45"')+C(150,104,40,'#ffd24a','opacity=".7"')+E.cati(226,92,1.050,'#e2553f','#a9303f')+E.cati(62,58,.9,'#3f7fd0','#27509a')+P('M136 104a14 14 0 1 1 28 0 14 14 0 1 1-28 0','#2b1a3d')+ok('M40 164Q100 176 150 160T262 158')+oyuncu(38,166)+dus(262,170,'p')],
+ ['sokak','Sokak çizgileri','Dört yön ve artı patlama kalır, ama sokaklar kıvrılır ve kare zemin görünmez. Kontrol daha kesin, köyler biraz daha düzenli olur. Daha az kod değişir.',
+ zem+yol('M20 150C90 150 90 100 150 100S220 60 290 60M150 20V180',34,'#fff0c6','#c79f5d')+`<path d="M92 128Q112 100 150 100T214 78M150 46V154" stroke="#ff7a1c" stroke-width="22" fill="none" stroke-linecap="round" opacity=".75"/><path d="M100 118Q118 100 150 100T206 80M150 54V146" stroke="#ffe25a" stroke-width="9" fill="none" stroke-linecap="round"/>`+C(150,100,13,M)+E.cati(76,82,.9,'#3f7fd0','#27509a')+E.cati(224,160,1.050,'#e2553f','#a9303f')+oyuncu(36,160)+dus(276,70,'p')]];
+$('hareketSec').innerHTML=HAREKET.map(([i,a,m,s])=>`<label for="h-${i}"><svg viewBox="0 0 300 190" aria-hidden="true">${s}</svg><span><input type="radio" name="hareket" id="h-${i}" value="${a.replace(' (önerim)','')}">${a}</span><p>${m}</p></label>`).join('');
+const ESKI=[2,3,3,5,6],YENI=[6,8,10,12,14];
+$('sayi').innerHTML=YENI.map((n,i)=>`<div>${i+1}. bölüm<i style="width:${n/14*100}%"><b style="min-width:${ESKI[i]/n*100}%">${ESKI[i]}</b><u>${n}</u></i></div>`).join('')+'<p>Sarı: şimdiki sayı. Koyu: önerilen.</p>';
+const ZORLUK=[['zor','Zor (önerim)','Her bölümde 3 can, yukarıdaki sayılar. Güçlendirmeler yine çıkar ama her sandıktan beklenmez.'],['cok','Çok zor','Her bölümde 2 can, düşmanlar daha hızlı ve kalkan yok. Bölümleri ezberlemek gerekir.']];
+$('zorlukSec').innerHTML=ZORLUK.map(([i,a,m])=>`<label for="z-${i}"><span><input type="radio" name="zorluk" id="z-${i}" value="${a.replace(' (önerim)','')}">${a}</span><p>${m}</p></label>`).join('');
+
+// ---- Seçim
+let d={koy:ONERI,h:'h-serbest',z:'z-zor'};
+try{const e=JSON.parse(localStorage.getItem('koy-secimi'));if(e&&Array.isArray(e.koy))d={koy:e.koy.filter(i=>cizim[i]),h:$(e.h)?e.h:d.h,z:$(e.z)?e.z:d.z}}catch{}
+const adi=i=>KOYLER.find(k=>k.id===i).ad;
+const metin=()=>`Köyler: ${d.koy.map((k,i)=>`${i+1}. ${adi(k)}`).join(', ')||'seçilmedi'}. Hareket: ${$(d.h).value}. Zorluk: ${$(d.z).value}.`;
+function goster(){
+ document.querySelectorAll('[data-koy]').forEach(b=>{const s=d.koy.indexOf(b.dataset.koy);b.setAttribute('aria-pressed',s>=0);b.textContent=s>=0?`${s+1}. bölüm olarak seçili, çıkar`:d.koy.length>=5?'Beş köy dolu, önce birini çıkar':'Bu köyü seç';b.disabled=s<0&&d.koy.length>=5;b.style.opacity=b.disabled?.6:1});
+ $(d.h).checked=$(d.z).checked=true;$('ozet').textContent=d.koy.length?d.koy.map((k,i)=>`${i+1}. ${adi(k)}`).join(', '):'Henüz köy seçilmedi';
+ try{localStorage.setItem('koy-secimi',JSON.stringify(d))}catch{}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-koy]');if(!b)return;const k=b.dataset.koy;d.koy=d.koy.includes(k)?d.koy.filter(x=>x!==k):[...d.koy,k];goster()});
+document.addEventListener('change',e=>{if(e.target.name==='hareket')d.h=e.target.id;if(e.target.name==='zorluk')d.z=e.target.id;goster()});
+$('kopyala').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(metin());$('kopyala').textContent='Kopyalandı'}catch{$('ozet').textContent=metin()}setTimeout(()=>$('kopyala').textContent='Seçimi kopyala',2000)});
+window.claude?.hot?.snapshot?.(()=>d);
+goster();
+}
+</script>
+</body>
+</html>

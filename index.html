@@ -34,6 +34,7 @@
     <div style="--renk:#1d9c59"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l9 3v8c0 5.500-4 9-9 11-5-2-9-5.500-9-11V4z"/></svg><dt>Kalkan</dt><dd id="kalkan"></dd></div>
   </dl>
   <div id="bossCani" class="satir" role="img" hidden><span id="bossAdi"></span><div id="bossDilimleri"></div></div>
+  <div id="gorev" hidden><b id="gorevSayisi"></b><span id="gorevSozu" role="status"></span><button type="button" data-git="ogreticiCik">Atla</button></div>
   <div id="gelgit" role="img" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 15q3-4 6 0t6 0 6 0 4 0v8H1z"/><path class="ok" d="M12 1l6 7h-4v4h-4V8H6z"/></svg><i></i></div>
   <div id="canta" hidden>
     <span id="samandiraSimgesi" role="img" aria-label="Can Simidi" style="--renk:#4fc8f0"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 6.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z"/><path d="M12 1.500v5.500M12 17v5.500M1.500 12H7M17 12h5.500" fill="none"/></svg></span>
@@ -80,27 +81,18 @@
     <button type="button" class="ikincil" data-ses="efekt" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="acikSes" d="M16 8.500q3.500 3.500 0 7M18.500 5.500q6 6.500 0 13"/><path class="kapaliSes" d="m16.500 9 5.500 6m0-6-5.500 6"/></svg>Ses</button>
     <button type="button" class="ikincil" data-ses="muzik" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V5l11-2v12"/><circle cx="5.500" cy="17.500" r="3"/><circle cx="16.500" cy="15.500" r="3"/><path class="kapaliSes" d="m3 3 18 18"/></svg>Müzik</button>
   </div>
-    <button type="button" class="ikincil" data-git="ogretici">Öğreticiyi göster</button>
+    <button type="button" class="ikincil" data-git="ogretici">Öğreticiyi oyna</button>
     <button type="button" data-git="menu">Ana menü</button>
   </div>
 </dialog>
 
 <dialog id="ogretici" aria-labelledby="ogreticiBaslik" aria-describedby="ogreticiSoz">
-  <div class="gorsel" aria-hidden="true">
-    <img id="ogreticiResim" alt="" width="400" height="300">
-    <span class="cubuk dokunmatik"><i></i></span>
-    <span class="cubuk klavyeli"><kbd>▲</kbd><kbd>◀</kbd><kbd>▼</kbd><kbd>▶</kbd></span>
-    <span class="dugme dokunmatik"><svg viewBox="0 0 48 48"><circle cx="21" cy="29" r="16" fill="#2b2140"/><rect x="27" y="9" width="11" height="9" rx="2" transform="rotate(40 32 13)" fill="#2b2140"/><path d="M35 11q4-7 9-3" fill="none" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="23" r="4" fill="#fff" opacity=".7"/></svg></span>
-    <span class="dugme klavyeli"><kbd>Boşluk</kbd></span>
-  </div>
-  <div class="yazi">
-    <div class="soz" aria-live="polite"><h1 id="ogreticiBaslik"></h1><p id="ogreticiSoz"></p></div>
-    <div id="ogreticiNoktalar" class="noktalar" aria-hidden="true"></div>
-    <label class="tik"><input type="checkbox" id="ogreticiGosterme" checked>Bir daha gösterme</label>
-    <div class="ikili">
-      <button type="button" class="ikincil" id="ogreticiGeri">Atla</button>
-      <button type="button" id="ogreticiDevam" autofocus>Devam</button>
-    </div>
+  <h1 id="ogreticiBaslik">Önce biraz deneyelim mi?</h1>
+  <p id="ogreticiSoz">Küçük bir bahçede yürümeyi, bomba bırakmayı ve kapıyı açmayı dene. Burada canın bitmez.</p>
+  <label class="tik"><input type="checkbox" id="ogreticiGosterme" checked>Bir daha gösterme</label>
+  <div class="ikili">
+    <button type="button" class="ikincil" data-git="ogreticiAtla">Atla</button>
+    <button type="button" data-git="ogreticiBasla" autofocus>Deneyelim</button>
   </div>
 </dialog>
 

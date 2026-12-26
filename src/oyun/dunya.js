@@ -691,6 +691,7 @@ export class Dunya {
     if (o.bayilma > 0) {
       o.bayilma -= dt;
       if (o.bayilma > 0) return;
+      if (o.can <= 0 && this.bolum.ogretici) o.can = this.mod.can;
       if (o.can <= 0) {
         this.durum = 'kaybetti';
         this.olay('kaybetti');

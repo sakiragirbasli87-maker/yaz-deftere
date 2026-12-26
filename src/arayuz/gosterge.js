@@ -69,7 +69,7 @@ export function gostergeOlustur() {
       if (ozet === onceki) return; // DOM'a yalnızca değişince dokun
       onceki = ozet;
 
-      bul('bolumAdi').textContent = `${bolum.no}. ${bolum.ad}`;
+      bul('bolumAdi').textContent = bolum.ogretici ? bolum.ad : `${bolum.no}. ${bolum.ad}`;
       if (canlar.children.length !== mod.can) canlar.innerHTML = kalp.repeat(mod.can);
       canlar.classList.toggle('cok', mod.can > 3);
       [...canlar.children].forEach((k, i) => k.classList.toggle('bos', i >= o.can));

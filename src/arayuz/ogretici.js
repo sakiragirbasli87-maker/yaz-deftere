@@ -1,60 +1,46 @@
-// Öğretici kartları. ac(bitince): kartları baştan gösterir; bitince ya da atlanınca kutunun durumu saklanır, bitince() çağrılır.
-import { OGRETICI } from '../veri/ogretici.js';
-import { ogreticiAyarla } from './kayit.js';
+// Yaptırarak öğreten bahçenin görev çubuğu. Oyuncu işi gerçekten yapınca sıradaki göreve geçilir.
+import { GOREVLER } from '../veri/bahce.js';
 import { cal } from './ses.js';
 
 const bul = (id) => document.getElementById(id);
 const klavyeli = matchMedia('(hover: hover) and (pointer: fine)');
-const durgun = matchMedia('(prefers-reduced-motion: reduce)');
-const resimYolu = ({ gorsel }) => `./ogretici/${gorsel}${durgun.matches ? '_sabit' : ''}.webp`;
 
-export function ogreticiOlustur({ pencereAc, kapat }) {
-  let acik = null; // { n, bitince }
-
-  function goster() {
-    const kart = OGRETICI[acik.n], son = acik.n === OGRETICI.length - 1;
-    bul('ogreticiResim').src = resimYolu(kart);
-    bul('ogreticiBaslik').textContent = kart.baslik;
-    bul('ogreticiSoz').textContent = (klavyeli.matches && kart.klavye) || kart.soz;
-    bul('ogretici').dataset.tus = kart.tus ?? '';
-    bul('ogreticiNoktalar').replaceChildren(...OGRETICI.map((_, i) => {
-      const d = document.createElement('i');
-      d.classList.toggle('dolu', i <= acik.n);
-      return d;
-    }));
-    bul('ogreticiGeri').textContent = acik.n ? 'Geri' : 'Atla';
-    bul('ogreticiDevam').textContent = son ? acik.sonDugme : 'Devam';
-    if (!son) new Image().src = resimYolu(OGRETICI[acik.n + 1]); // Beklemeden açılsın
-  }
-  function bitir() {
-    if (!acik) return;
-    const { bitince } = acik;
-    acik = null;
-    ogreticiAyarla(!bul('ogreticiGosterme').checked);
-    kapat();
-    bul('ogreticiResim').removeAttribute('src'); // Görünmeyen resim oynamasın
-    bitince();
-  }
-  bul('ogreticiDevam').addEventListener('click', () => {
-    if (!acik) return;
-    cal('dugme');
-    if (++acik.n < OGRETICI.length) goster(); else bitir();
-  });
-  bul('ogreticiGeri').addEventListener('click', () => {
-    if (!acik) return;
-    cal('dugme');
-    if (!acik.n) { bitir(); return; }
-    acik.n--;
-    goster();
-  });
+export function ogreticiOlustur() {
+  const cubuk = bul('gorev'), soz = bul('gorevSozu');
+  let dunya = null, sira = 0, yol = 0, onceki = null, metin = '';
 
   return {
-    ac(bitince, sonDugme) {
-      acik = { n: 0, bitince, sonDugme };
-      bul('ogreticiGosterme').checked = true;
-      goster();
-      pencereAc('ogretici');
+    // Köy değişince çağrılır; bahçe değilse çubuk gizlenir
+    kur(yeni) {
+      dunya = yeni.bolum.ogretici ? yeni : null;
+      cubuk.hidden = !dunya;
+      sira = yol = 0;
+      onceki = null;
+      metin = '';
+      delete document.body.dataset.parlat;
+      this.guncelle();
     },
-    bitir,
+    guncelle() {
+      if (!dunya) return;
+      const { x, z, bayilma } = dunya.oyuncu;
+      if (onceki && !bayilma) yol += Math.min(0.5, Math.hypot(x - onceki.x, z - onceki.z)); // Can kaybından sonraki sıçrama yürüyüş sayılmaz
+      onceki = { x, z };
+      const eski = sira;
+      while (sira < GOREVLER.length && GOREVLER[sira].bitti(dunya, yol)) sira++;
+      if (sira > eski) {
+        if (sira < GOREVLER.length) cal('gucAlindi');
+        cubuk.getAnimations().forEach((a) => a.cancel());
+        cubuk.animate([{ background: '#1c8a4e', scale: 1.04 }, { background: '#1c8a4e', scale: 1, offset: 0.5 }, {}], 900);
+      }
+      const g = GOREVLER[sira], bombali = dunya.bombalar.length > 0;
+      const yeni = !g ? 'Harika, hazırsın!' : (bombali && g.bomba) || (klavyeli.matches && g.klavye) || g.soz;
+      if (yeni !== metin) {
+        metin = yeni;
+        soz.textContent = yeni;
+        bul('gorevSayisi').textContent = `${Math.min(sira + 1, GOREVLER.length)}/${GOREVLER.length}`;
+      }
+      const parlat = (!bombali && g?.parlat) || '';
+      if ((document.body.dataset.parlat ?? '') !== parlat) document.body.dataset.parlat = parlat;
+    },
   };
 }

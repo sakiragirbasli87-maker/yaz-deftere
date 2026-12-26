@@ -8,6 +8,8 @@ import { gostergeOlustur } from './arayuz/gosterge.js';
 import { menuOlustur } from './arayuz/menu.js';
 import { KOY_HIKAYESI, YAKALANDI } from './veri/hikaye.js';
 import { bitir, kesifOku, kesifYaz, modOku } from './arayuz/kayit.js';
+import { ogreticiOlustur } from './arayuz/ogretici.js';
+import bahce from './veri/bahce.js';
 import { cal, muzik, muzikKis, sesDurumu } from './arayuz/ses.js';
 
 const bul = (id) => document.getElementById(id);
@@ -17,7 +19,8 @@ const EN_UZUN_KARE = 0.15; // Daha uzun takılmada (sekme değişimi vb.) oyun i
 
 const cizici = ciziciOlustur(bul('tuval'));
 const gosterge = gostergeOlustur();
-const menu = menuOlustur({ bolumler: KOYLER, bolumAc, simdiki: () => dunya.bolum, dunya: () => dunya });
+const menu = menuOlustur({ bolumler: KOYLER, bolumAc, bahceAc, bahcedenCik, simdiki: () => dunya.bolum, dunya: () => dunya });
+const ogretici = ogreticiOlustur();
 const kontrol = kontrolOlustur({
   joystickAlani: bul('joystickAlani'),
   joystick: bul('joystick'),
@@ -33,10 +36,11 @@ let oyunAlani;
 
 function basla(bolum) {
   sahne?.birak();
-  dunya = new Dunya(bolum, { ilerleme: kesifOku(bolum), mod: modOku() });
+  dunya = new Dunya(bolum, { ilerleme: kesifOku(bolum), mod: bolum.ogretici ? 'normal' : modOku() });
   sahne = new Sahne(cizici, dunya);
   kontrol.sifirla();
   gosterge.guncelle(dunya); // Üst çubuğun yüksekliği boss çubuğuna bağlı, önce o yazılır
+  ogretici.kur(dunya); // Görev çubuğu da yüksekliğe katılır
   boyutlandir();
   muzik(bolum.tema);
 }
@@ -50,9 +54,22 @@ async function bolumAc(bolum) {
   }
   basla(bolum);
   yukleniyor.hidden = true;
-  if (menu.acik()) return;
+  if (menu.acik() || bolum.ogretici) return;
   if (kesifOku(bolum)) gosterge.mesajGoster('Açtığın geçitler açık duruyor. Kaldığın yerden keşfe devam!', 3500);
   else gosterge.konus([{ ...KOY_HIKAYESI[bolum.no].acilis, sure: 3600 }, { soz: bolum.ipucu, sure: 3800 }]);
+}
+
+// Öğretici bahçesi. Bitince ya da atlanınca bitince() çağrılır.
+let bahcedenSonra = null;
+function bahceAc(bitince) {
+  bahcedenSonra = bitince;
+  return bolumAc(bahce);
+}
+function bahcedenCik() {
+  if (!dunya.bolum.ogretici || !bahcedenSonra) return;
+  const is = bahcedenSonra;
+  bahcedenSonra = null; // İki kez basılırsa bir kez çalışır
+  is();
 }
 
 // Arenaya, üst çubuk ile kontroller arasında kalan boşluk ayrılır.
@@ -165,7 +182,7 @@ function kare(zaman) {
   const parca = Math.ceil(dt / EN_BUYUK_ADIM);
   for (let i = 0; i < parca && !bekle && !sahne.gosteriyor; i++) dunya.adim(dt / parca, kontrol.yon);
   for (const o of dunya.olaylariAl()) {
-    const bossSozu = KOY_HIKAYESI[dunya.bolum.no].boss;
+    const bossSozu = KOY_HIKAYESI[dunya.bolum.no]?.boss;
     sahne.olay(o);
     if (!(UZAKTAN_SESSIZ.has(o.tur) && !sahne.izleyen.gorunur(o.x, o.z))) cal(o.tur, o);
     if (o.tur === 'bossUyandi') muzik(dunya.bolum.tema, true);
@@ -189,10 +206,12 @@ function kare(zaman) {
     const metin = batik ? 'Küçük anahtar lavın altında kaldı! Lav sana yetişince geri çekilir, o zaman koş al.' : ipucu ? MANGAL_IPUCU[ipucu.is](ipucu) : o.tur === 'gecitKapali' ? GECIT_IPUCU[o.gecit] : o.tur === 'hazineAcildi' ? HAZINE[o.icerik]
       : o.tur === 'mangalYandi' && o.kalan ? `Mangal yandı! ${o.kalan} mangal kaldı.` : null;
     if (metin) gosterge.mesajGoster(o.tur === 'gecitKapali' && o.gecit === 'kaya' && dunya.oyuncu.kayaKiran ? 'Kaya Kıran hazır. Bombayı bırak!' : metin, ipucu || batik ? 5000 : o.tur === 'hazineAcildi' ? 3600 : 2200);
-    if (MESAJLAR[o.tur] && !(o.tur === 'zincirKirildi' && bekleyenSahne) && !(o.tur === 'tutustu' && ilkYangin.has(dunya))) gosterge.mesajGoster(TEMA_SOZU[dunya.bolum.tema]?.[o.tur] ?? MESAJLAR[o.tur]);
+    const { ogretici: bahcede, sozler } = dunya.bolum;
+    if (sozler?.[o.tur]) gosterge.mesajGoster(sozler[o.tur], 2800);
+    else if (!bahcede && MESAJLAR[o.tur] && !(o.tur === 'zincirKirildi' && bekleyenSahne) && !(o.tur === 'tutustu' && ilkYangin.has(dunya))) gosterge.mesajGoster(TEMA_SOZU[dunya.bolum.tema]?.[o.tur] ?? MESAJLAR[o.tur]);
     if (o.tur === 'tutustu') ilkYangin.add(dunya); // Bölümde bir kez uyarmak yeter
-    if (['gecitAcildi', 'hazineAcildi', 'mangalYandi', 'yuvaYikildi', 'gucAlindi', 'katDegisti', 'bossYenildi', 'kaybetti'].includes(o.tur) && dunya.durum !== 'kazandi') kesifYaz(dunya.bolum, dunya.ozet(dunya.durum === 'kaybetti'));
-    if (o.tur === 'kazandi') { bitir(dunya.bolum.no); kesifYaz(dunya.bolum, null); }
+    if (['gecitAcildi', 'hazineAcildi', 'mangalYandi', 'yuvaYikildi', 'gucAlindi', 'katDegisti', 'bossYenildi', 'kaybetti'].includes(o.tur) && !bahcede && dunya.durum !== 'kazandi') kesifYaz(dunya.bolum, dunya.ozet(dunya.durum === 'kaybetti'));
+    if (o.tur === 'kazandi' && !bahcede) { bitir(dunya.bolum.no); kesifYaz(dunya.bolum, null); }
     if (o.tur === 'samanKorudu' && !ilkSaman.has(dunya)) { ilkSaman.add(dunya); gosterge.mesajGoster(TEMA_SOZU[dunya.bolum.tema]?.saman ?? 'Samanın içindeki düşmanın bir canı fazla. Bir kez daha vur!', 3000); }
     if (o.tur === 'gelgitUyari' && dunya.gezilen.size > 1) {
       const n = gelgitUyarisi.get(dunya) ?? 0;
@@ -205,11 +224,13 @@ function kare(zaman) {
       gosterge.mesajGizle();
       setTimeout(() => {
         if (dunya !== biten) return;
+        if (bahcede) { bahcedenCik(); return; }
         if (o.tur === 'kazandi') menu.hikayeAc(KOY_HIKAYESI[biten.bolum.no].son, () => menu.sonuc(true)); else menu.sonuc(false);
       }, o.tur === 'kazandi' ? 1300 : 700);
     }
   }
   gosterge.guncelle(dunya);
+  ogretici.guncelle();
   sahne.guncelle(dt);
   gosterge.okGoster(bekle ? null : dunya.hedef(), sahne.izleyen.ekranYeri, oyunAlani);
   sahne.ciz(dt);

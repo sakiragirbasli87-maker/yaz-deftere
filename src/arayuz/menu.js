@@ -4,8 +4,7 @@ import { AYAR, MODLAR } from '../ayarlar.js';
 import { OLCEK } from '../veri/koyler.js';
 import { Zemin } from '../oyun/zemin.js';
 import { GIRIS, KISILER } from '../veri/hikaye.js';
-import { bittiMi, hikayeGoruldu, hikayeGorulduMu, kesifOku, kesifYaz, modOku, modYaz, ogreticiAcilsinMi, sesAcik } from './kayit.js';
-import { ogreticiOlustur } from './ogretici.js';
+import { bittiMi, hikayeGoruldu, hikayeGorulduMu, kesifOku, kesifYaz, modOku, modYaz, ogreticiAcilsinMi, ogreticiAyarla, sesAcik } from './kayit.js';
 import { cal, sesDegistir } from './ses.js';
 
 const bul = (id) => document.getElementById(id);
@@ -102,8 +101,8 @@ function kesifHaritasi(dunya) {
   bul('haritaYazisi').textContent = `${mahalle.acik.size} / ${mahalle.sayi - gizli} mahalle açık`;
 }
 
-// bolumAc(bolum): yükler ve başlatır.  simdiki(): oynanan bölüm.
-export function menuOlustur({ bolumler, bolumAc, simdiki, dunya }) {
+// bolumAc(bolum): yükler ve başlatır.  bahceAc(bitince): öğretici bahçesini açar.  bahcedenCik(): onu bitirir.  simdiki(): oynanan bölüm.
+export function menuOlustur({ bolumler, bolumAc, bahceAc, bahcedenCik, simdiki, dunya }) {
   const acik = () => PENCERELER.find((p) => bul(p).open);
   const kilitli = (i) => !bolumler[i].hazir || (AYAR.bolumKilidi && i > 0 && bolumler[i].no !== AYAR.denemeKoyu && !bittiMi(bolumler[i - 1].no) && !bittiMi(bolumler[i].no) && !kesifOku(bolumler[i])); // Yarım kalan köy hep açıktır
   const siradaki = () => bolumler.find((b) => b.hazir && !bittiMi(b.no)) ?? bolumler[0];
@@ -165,18 +164,25 @@ export function menuOlustur({ bolumler, bolumAc, simdiki, dunya }) {
     if (++film.n < film.kareler.length) kareGoster(); else hikayeBitir();
   });
   bul('hikayeAtla').addEventListener('click', () => { if (film) { cal('dugme'); hikayeBitir(); } });
-  const ogretici = ogreticiOlustur({ pencereAc, kapat });
-  // İlk oyunda köyden önce hikâye, ardından öğretici açılır
+  // İlk oyunda köyden önce hikâye, ardından öğretici sorusu açılır
+  let sorudanSonra = null;
   const once = (is) => {
-    const ogret = () => (ogreticiAcilsinMi() ? ogretici.ac(is, 'Başla!') : (kapat(), is()));
+    const ogret = () => {
+      if (!ogreticiAcilsinMi()) { kapat(); is(); return; }
+      sorudanSonra = is;
+      bul('ogreticiGosterme').checked = true;
+      pencereAc('ogretici');
+    };
     if (hikayeGorulduMu()) ogret();
     else hikayeAc(GIRIS, () => { hikayeGoruldu(); ogret(); }, ogreticiAcilsinMi() ? 'Devam' : 'Başla!');
   };
   const EYLEM = {
     giris: () => hikayeAc(GIRIS, () => { hikayeGoruldu(); pencereAc('menu'); }, 'Tamam'),
     hikaye: () => film && hikayeBitir(),
-    ogretici: () => ogretici.ac(() => pencereAc('ayarlar'), 'Tamam'),
-    ogreticiBitir: ogretici.bitir,
+    ogretici: () => { kapat(); bahceAc(async () => { await bolumAc(siradaki()); pencereAc('ayarlar'); }); },
+    ogreticiBasla: () => { ogreticiAyarla(!bul('ogreticiGosterme').checked); kapat(); bahceAc(sorudanSonra); },
+    ogreticiAtla: () => { ogreticiAyarla(!bul('ogreticiGosterme').checked); kapat(); sorudanSonra(); },
+    ogreticiCik: bahcedenCik,
     devam: kapat,
     oyna: () => once(() => bolumAc(siradaki())),
     yeniden: () => { kapat(); bolumAc(simdiki()); },
@@ -185,7 +191,7 @@ export function menuOlustur({ bolumler, bolumAc, simdiki, dunya }) {
     bolum: (d) => once(() => bolumAc(bolumler[Number(d.dataset.sira)])),
   };
   // Esc ya da Android geri hareketi
-  const ESC = { menu: 'menu', secim: 'menu', nasil: 'menu', ayarlar: 'menu', ogretici: 'ogreticiBitir', duraklat: 'devam', sonuc: 'yeniden', hikaye: 'hikaye' };
+  const ESC = { menu: 'menu', secim: 'menu', nasil: 'menu', ayarlar: 'menu', ogretici: 'ogreticiAtla', duraklat: 'devam', sonuc: 'yeniden', hikaye: 'hikaye' };
   const git = (hedef, dugme) => (EYLEM[hedef] ?? (() => pencereAc(hedef)))(dugme);
 
   for (const p of PENCERELER) {

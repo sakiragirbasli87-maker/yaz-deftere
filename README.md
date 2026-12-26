@@ -24,7 +24,7 @@ Yeni sürüm, oyun kapatılıp yeniden açılınca devreye girer.
 | Köy haritaları ve bölüm yazıları | `src/veri/koyler.js`, `src/veri/mantar.js`, `src/veri/yanardag.js` |
 | Hikâye, konuşmalar, kahramanın adı | `src/veri/hikaye.js` |
 | Hikâye resimleri ve yüzler | `public/hikaye/`, kaynağı `araclar/blender/sahneler.py` ve `koylu.py` |
-| Öğretici kartları | `src/veri/ogretici.js`, görüntüleri `public/ogretici/`, yeniden çekmek için `araclar/ogretici/` |
+| Öğretici bahçesi ve görevleri | `src/veri/bahce.js` |
 | Kahramanın modeli | `src/modeller/glb/oyuncu.glb`, kaynağı `araclar/blender/` |
 | Kolay / Normal / Zor modları (`MODLAR`: can, düşman hızı, kalabalık…) | `src/ayarlar.js` |
 | Hız, süre, bölüm kilidi (`bolumKilidi`), denemek için erken açılan köy (`denemeKoyu`) | `src/ayarlar.js` |

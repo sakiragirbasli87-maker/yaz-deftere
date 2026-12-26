@@ -572,3 +572,12 @@ test('Kolay, Normal ve Zor: her köyde sıralı; her modda köyler ilerledikçe 
   assert.equal(new Dunya(koy(), { mod: 'kolay' }).oyuncu.can, 5);
   assert.equal(new Dunya(koy(), { mod: 'yok' }).mod, MODLAR.normal);
 });
+
+test('Liman Köyü: 18 yuvalı eski haritadan kalan oyunda aynı yuvalar yıkık kalır', () => {
+  const liman = KOYLER[1], bos = { gecit: [], mangal: [], hazine: [] };
+  const d = new Dunya(liman, { ilerleme: { ...bos, yuva: [0, 4, 17] } }); // 4. yuva artık yok
+  assert.equal(d.yuvalar.length, liman.yuvalar.length - 2);
+  assert.ok(!d.yuvalar.some((y) => (y.x === 276 / 32 && y.z === 250 / 32) || (y.x === 1414 / 32 && y.z === 1000 / 32)));
+  const tekrar = new Dunya(liman, { ilerleme: d.ozet() });
+  assert.deepEqual(tekrar.yuvalar.map((y) => [y.x, y.z]), d.yuvalar.map((y) => [y.x, y.z]));
+});

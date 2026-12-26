@@ -121,7 +121,7 @@ export class Dunya {
     const sec = (liste, uygun) => liste.flatMap((v, i) => (uygun(v) ? [i] : []));
     return {
       gecit: sec(hepsi.gecit, (g) => !this.gecitler.includes(g)), mangal: sec(hepsi.mangal, (m) => m.yaniyor), hazine: sec(hepsi.hazine, (h) => h.acik),
-      yuva: sec(hepsi.yuva, (y) => !this.yuvalar.includes(y)),
+      yuva: sec(hepsi.yuva, (y) => !this.yuvalar.includes(y)), yuvaAdedi: hepsi.yuva.length,
       ...(hepsi.fener.length && { fener: sec(hepsi.fener, (f) => f.yaniyor) }),
       ...(this.lav && { kat: this.lav.kat, donus: [this.donus.x, this.donus.z] }), // Batan katlara dönülmez
       ...Object.fromEntries(['menzil', 'hiz'].map((g) => [g, Math.max(AYAR[g].ilk, o[g] - (yenildi ? 1 : 0))])),
@@ -130,8 +130,9 @@ export class Dunya {
     };
   }
 
-  ilerlemeKur({ gecit, mangal, hazine, yuva = [], fener = [], kat = 0, donus, bossYenik, ...esya }) {
-    const { hepsi } = this;
+  ilerlemeKur({ gecit, mangal, hazine, yuva = [], yuvaAdedi, fener = [], kat = 0, donus, bossYenik, ...esya }) {
+    const { hepsi } = this, { eskiYuvaSirasi } = this.bolum;
+    if (eskiYuvaSirasi && !yuvaAdedi) yuva = yuva.map((i) => eskiYuvaSirasi.indexOf(i)).filter((i) => i >= 0);
     if (bossYenik && this.boss) {
       Object.assign(this.boss, { can: 0, durum: 'yok' });
       this.anahtar.durum = 'aktif';

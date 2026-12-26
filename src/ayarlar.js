@@ -50,7 +50,7 @@ export const AYAR = {
 
   gelgit: {
     sure: 20, enKisa: 15, // Sular kaç saniyede bir döner; köyün sonuna doğru kısalır
-    uyari: 4, kampana: 2.6, // Dönmeden önceki uyarı; kampanayla dönerken daha kısadır
+    uyari: 5, kampana: 3.2, // Dönmeden önceki uyarı; kampanayla dönerken daha kısadır
     yuzmeHizi: 4, // Şamandıralı bombanın sudaki hızı
   },
 

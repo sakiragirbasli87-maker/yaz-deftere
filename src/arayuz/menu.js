@@ -4,11 +4,12 @@ import { AYAR, MODLAR } from '../ayarlar.js';
 import { OLCEK } from '../veri/koyler.js';
 import { Zemin } from '../oyun/zemin.js';
 import { GIRIS, KISILER } from '../veri/hikaye.js';
-import { bittiMi, hikayeGoruldu, hikayeGorulduMu, kesifOku, kesifYaz, modOku, modYaz, sesAcik } from './kayit.js';
+import { bittiMi, hikayeGoruldu, hikayeGorulduMu, kesifOku, kesifYaz, modOku, modYaz, ogreticiAcilsinMi, sesAcik } from './kayit.js';
+import { ogreticiOlustur } from './ogretici.js';
 import { cal, sesDegistir } from './ses.js';
 
 const bul = (id) => document.getElementById(id);
-const PENCERELER = ['menu', 'secim', 'nasil', 'duraklat', 'sonuc', 'hikaye'];
+const PENCERELER = ['menu', 'secim', 'nasil', 'ayarlar', 'ogretici', 'duraklat', 'sonuc', 'hikaye'];
 // Mini haritadaki renkler: Zemin.tur() adlarıyla
 const RENK = {
   degirmen: { disi: '#58a845', yol: '#f0d090', tarla: '#eeb02c' },
@@ -164,14 +165,18 @@ export function menuOlustur({ bolumler, bolumAc, simdiki, dunya }) {
     if (++film.n < film.kareler.length) kareGoster(); else hikayeBitir();
   });
   bul('hikayeAtla').addEventListener('click', () => { if (film) { cal('dugme'); hikayeBitir(); } });
-  // Hikâyeyi bilmeden köye girilmez: ilk oyunda önce o açılır
+  const ogretici = ogreticiOlustur({ pencereAc, kapat });
+  // İlk oyunda köyden önce hikâye, ardından öğretici açılır
   const once = (is) => {
-    if (hikayeGorulduMu()) { kapat(); is(); return; }
-    hikayeAc(GIRIS, () => { hikayeGoruldu(); is(); }, 'Başla!');
+    const ogret = () => (ogreticiAcilsinMi() ? ogretici.ac(is, 'Başla!') : (kapat(), is()));
+    if (hikayeGorulduMu()) ogret();
+    else hikayeAc(GIRIS, () => { hikayeGoruldu(); ogret(); }, ogreticiAcilsinMi() ? 'Devam' : 'Başla!');
   };
   const EYLEM = {
     giris: () => hikayeAc(GIRIS, () => { hikayeGoruldu(); pencereAc('menu'); }, 'Tamam'),
     hikaye: () => film && hikayeBitir(),
+    ogretici: () => ogretici.ac(() => pencereAc('ayarlar'), 'Tamam'),
+    ogreticiBitir: ogretici.bitir,
     devam: kapat,
     oyna: () => once(() => bolumAc(siradaki())),
     yeniden: () => { kapat(); bolumAc(simdiki()); },
@@ -180,7 +185,7 @@ export function menuOlustur({ bolumler, bolumAc, simdiki, dunya }) {
     bolum: (d) => once(() => bolumAc(bolumler[Number(d.dataset.sira)])),
   };
   // Esc ya da Android geri hareketi
-  const ESC = { menu: 'menu', secim: 'menu', nasil: 'menu', duraklat: 'devam', sonuc: 'yeniden', hikaye: 'hikaye' };
+  const ESC = { menu: 'menu', secim: 'menu', nasil: 'menu', ayarlar: 'menu', ogretici: 'ogreticiBitir', duraklat: 'devam', sonuc: 'yeniden', hikaye: 'hikaye' };
   const git = (hedef, dugme) => (EYLEM[hedef] ?? (() => pencereAc(hedef)))(dugme);
 
   for (const p of PENCERELER) {

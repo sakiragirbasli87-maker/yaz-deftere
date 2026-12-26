@@ -2,7 +2,7 @@ import { MODLAR } from '../ayarlar.js';
 
 // Biten bölümler, zorluk modu ve ses tercihi cihazda saklanır. Depolama kapalıysa oyun yine çalışır, yalnızca hatırlamaz.
 const AD = 'bombali-labirent'; // Oyunun eski adı. Değişirse oyuncuların kayıtları kaybolur
-const kayit = { surum: 2, bitenler: [], efekt: true, muzik: true, hikaye: false, mod: 'normal', kesif: {} };
+const kayit = { surum: 2, bitenler: [], efekt: true, muzik: true, hikaye: false, ogretici: true, mod: 'normal', kesif: {} };
 
 try {
   const eski = JSON.parse(localStorage.getItem(AD)) ?? {};
@@ -10,6 +10,8 @@ try {
     kayit.bitenler = eski.bitenler.filter(Number.isInteger);
   if (eski.surum === 2 && eski.kesif && typeof eski.kesif === 'object') kayit.kesif = eski.kesif;
   for (const k of ['efekt', 'muzik', 'hikaye']) if (typeof eski[k] === 'boolean') kayit[k] = eski[k];
+  if (typeof eski.ogretici === 'boolean') kayit.ogretici = eski.ogretici;
+  else if (kayit.bitenler.length || Object.keys(kayit.kesif).length) kayit.ogretici = false; // Oyunu zaten bilen
   if (Object.hasOwn(MODLAR, eski.mod)) kayit.mod = eski.mod;
 } catch { /* depolama yok ya da bozuk: varsayılanla devam */ }
 
@@ -39,6 +41,12 @@ export function kesifYaz(bolum, ozet) {
 export const hikayeGorulduMu = () => kayit.hikaye;
 export function hikayeGoruldu() {
   kayit.hikaye = true;
+  yaz();
+}
+// Öğretici köye girerken açılsın mı? 'Bir daha gösterme' işaretliyse açılmaz.
+export const ogreticiAcilsinMi = () => kayit.ogretici;
+export function ogreticiAyarla(acilsin) {
+  kayit.ogretici = acilsin;
   yaz();
 }
 // Zorluk modu. Köye bir sonraki girişte geçerli olur; biten köyler ve keşif bütün modlarda ortaktır.

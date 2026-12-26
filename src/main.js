@@ -158,7 +158,7 @@ function kare(zaman) {
   if (bekleyenSahne) sahneyiAc();
   const pencere = menu.acik();
   const bekle = Boolean(pencere) || !yukleniyor.hidden; // Pencere açıkken oyun arkada durur
-  sahne.yakinCekim = ['menu', 'secim', 'nasil'].includes(pencere) || (pencere === 'hikaye' && sahne.yakinCekim) || (pencere === 'sonuc' && menu.finalMi());
+  sahne.yakinCekim = ['menu', 'secim', 'nasil', 'ayarlar'].includes(pencere) || (['hikaye', 'ogretici'].includes(pencere) && sahne.yakinCekim) || (pencere === 'sonuc' && menu.finalMi());
   muzikKis(bekle);
   const dt = Math.min(EN_UZUN_KARE, (zaman - sonZaman) / 1000);
   sonZaman = zaman;

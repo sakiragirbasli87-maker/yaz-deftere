@@ -68,11 +68,39 @@
       <button type="button" class="ikincil" data-git="giris">Hikâye</button>
       <button type="button" class="ikincil" data-git="nasil" aria-label="Nasıl oynanır?">Yardım</button>
     </div>
+    <button type="button" class="ikincil simgeli" data-git="ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4l.6 3 2.300 1 2.600-1.700 2.800 2.800-1.700 2.600 1 2.300 3 .6v4l-3 .6-1 2.300 1.700 2.600-2.800 2.800-2.600-1.700-2.300 1-.6 3h-4l-.6-3-2.300-1-2.600 1.700-2.800-2.800 1.700-2.600-1-2.300-3-.6v-4l3-.6 1-2.300-1.700-2.600 2.800-2.800 2.600 1.700 2.300-1zm2 7.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>Ayarlar</button>
+    <button type="button" class="ikincil" id="yukle" hidden>Uygulama olarak yükle</button>
+  </div>
+</dialog>
+
+<dialog id="ayarlar" aria-labelledby="ayarlarBaslik">
+  <h1 id="ayarlarBaslik" tabindex="-1" autofocus>Ayarlar</h1>
+  <div class="dugmeler">
     <div class="sesler">
     <button type="button" class="ikincil" data-ses="efekt" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="acikSes" d="M16 8.500q3.500 3.500 0 7M18.500 5.500q6 6.500 0 13"/><path class="kapaliSes" d="m16.500 9 5.500 6m0-6-5.500 6"/></svg>Ses</button>
     <button type="button" class="ikincil" data-ses="muzik" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V5l11-2v12"/><circle cx="5.500" cy="17.500" r="3"/><circle cx="16.500" cy="15.500" r="3"/><path class="kapaliSes" d="m3 3 18 18"/></svg>Müzik</button>
   </div>
-    <button type="button" class="ikincil" id="yukle" hidden>Uygulama olarak yükle</button>
+    <button type="button" class="ikincil" data-git="ogretici">Öğreticiyi göster</button>
+    <button type="button" data-git="menu">Ana menü</button>
+  </div>
+</dialog>
+
+<dialog id="ogretici" aria-labelledby="ogreticiBaslik" aria-describedby="ogreticiSoz">
+  <div class="gorsel" aria-hidden="true">
+    <img id="ogreticiResim" alt="" width="400" height="300">
+    <span class="cubuk dokunmatik"><i></i></span>
+    <span class="cubuk klavyeli"><kbd>▲</kbd><kbd>◀</kbd><kbd>▼</kbd><kbd>▶</kbd></span>
+    <span class="dugme dokunmatik"><svg viewBox="0 0 48 48"><circle cx="21" cy="29" r="16" fill="#2b2140"/><rect x="27" y="9" width="11" height="9" rx="2" transform="rotate(40 32 13)" fill="#2b2140"/><path d="M35 11q4-7 9-3" fill="none" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="23" r="4" fill="#fff" opacity=".7"/></svg></span>
+    <span class="dugme klavyeli"><kbd>Boşluk</kbd></span>
+  </div>
+  <div class="yazi">
+    <div class="soz" aria-live="polite"><h1 id="ogreticiBaslik"></h1><p id="ogreticiSoz"></p></div>
+    <div id="ogreticiNoktalar" class="noktalar" aria-hidden="true"></div>
+    <label class="tik"><input type="checkbox" id="ogreticiGosterme" checked>Bir daha gösterme</label>
+    <div class="ikili">
+      <button type="button" class="ikincil" id="ogreticiGeri">Atla</button>
+      <button type="button" id="ogreticiDevam" autofocus>Devam</button>
+    </div>
   </div>
 </dialog>
 
@@ -80,7 +108,7 @@
   <img id="hikayeResim" alt="" width="960" height="960">
   <div class="yazi">
     <div class="konusan" aria-live="polite"><img alt="" width="64" height="64" hidden><div><b id="hikayeKim"></b><p id="hikayeSoz"></p></div></div>
-    <div id="hikayeNoktalar" aria-hidden="true"></div>
+    <div id="hikayeNoktalar" class="noktalar" aria-hidden="true"></div>
     <div class="ikili">
       <button type="button" class="ikincil" id="hikayeAtla">Atla</button>
       <button type="button" id="hikayeDevam" autofocus>Devam</button>

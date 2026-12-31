@@ -26,7 +26,7 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }
 body {
-  background: #6cc04a;
+  background: #3a2458; /* Telefonun alt tuş çubuğu da bu rengi alır; yükleme ekranıyla aynı */
   color: var(--murekkep);
   font: 700 15px/1.2 'Baloo 2', ui-rounded, system-ui, sans-serif;
   font-size-adjust: from-font;

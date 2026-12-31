@@ -39,6 +39,7 @@ Yeni sürüm, oyun kapatılıp yeniden açılınca devreye girer.
 | Yanardağ kaçışının süresi | `src/ayarlar.js` içinde `lav`, denemesi `node araclar/kacis-dene.js` |
 | Sesler ve müzik | `src/arayuz/ses.js` |
 | Kendiliğinden kayıt ve kayıt yerleri | `src/oyun/anlik.js`, `src/arayuz/kayit.js`, `src/arayuz/kayitlar.js` |
+| Açılışı hızlandıran depo (boyanmış zemin, yontulmuş modeller) | `src/modeller/depo.js` |
 | Menüler | `src/arayuz/menu.js`, `index.html` |
 
 Yazı tipi: Baloo 2 (SIL Open Font License 1.1).

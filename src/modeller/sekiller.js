@@ -5,7 +5,10 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BOYALI, dokuluMalzeme, PARLAK } from './malzeme.js';
+import { hazirModel, modelKullanildi } from './depo.js';
 import { birlestir, elipsoit, koseGolgesi, yuvarlakKutu, yuzey } from './yontma.js';
+
+const kok = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 
 // Boya: renk + cila (0-1, parlak yüzey) + isik (0-1, kendi ışığı).
 // alt ve arasi: [y0, y1] verilirse renk aşağıda `alt`tan yukarıda `renk`e döner.
@@ -82,14 +85,14 @@ export const kure = (b, r, konum, [ex, ey, ez] = [1, 1, 1]) => {
   return m;
 };
 const silindirik = (r1, r2, boy) => (x, y, z) => {
-  const q = Math.hypot(x, z) - (r1 + (r2 - r1) * Math.min(1, Math.max(0, y / boy + 0.5)));
+  const q = kok(x, z) - (r1 + (r2 - r1) * Math.min(1, Math.max(0, y / boy + 0.5)));
   const w = Math.abs(y) - boy / 2;
-  return Math.min(Math.max(q, w), 0) + Math.hypot(Math.max(q, 0), Math.max(w, 0));
+  return Math.min(Math.max(q, w), 0) + kok(Math.max(q, 0), Math.max(w, 0));
 };
 export const silindir = (b, r, boy, konum, ust = r) => parca(CylinderGeometry, [ust, r, boy, kaba ? 12 : 20], b, konum, silindirik(r, ust, boy));
 export const koni = (b, r, boy, konum) => parca(ConeGeometry, [r, boy, kaba ? 9 : 14], b, konum, silindirik(r, 0, boy));
-export const kapsul = (b, r, boy, konum) => parca(CapsuleGeometry, kaba ? [r, boy, 3, 8] : [r, boy, 3, 8], b, konum, (x, y, z) => Math.hypot(x, y - Math.max(-boy / 2, Math.min(boy / 2, y)), z) - r);
-export const halka = (b, r, kalinlik, konum, yay = Math.PI * 2) => parca(TorusGeometry, [r, kalinlik, kaba ? 5 : 6, kaba ? 10 : 18, yay], b, konum, (x, y, z) => (yay < 6 && y < 0 ? 1 : Math.hypot(Math.hypot(x, y) - r, z) - kalinlik));
+export const kapsul = (b, r, boy, konum) => parca(CapsuleGeometry, kaba ? [r, boy, 3, 8] : [r, boy, 3, 8], b, konum, (x, y, z) => kok(x, y - Math.max(-boy / 2, Math.min(boy / 2, y)), z) - r);
+export const halka = (b, r, kalinlik, konum, yay = Math.PI * 2) => parca(TorusGeometry, [r, kalinlik, kaba ? 5 : 6, kaba ? 10 : 18, yay], b, konum, (x, y, z) => (yay < 6 && y < 0 ? 1 : kok(kok(x, y) - r, z) - kalinlik));
 
 // Yontulmuş yüzey: hacimler (yontma.js) k yumuşaklığıyla kaynaşır. h: ayrıntı boyu
 export function yontu(b, hacimler, { k = 0.08, h = 0.045, puruz } = {}) {
@@ -116,7 +119,7 @@ export function grup(...parcalar) {
 // ad: model içinde benzersiz olmalı; geometri bir kez üretilir ve paylaşılır.
 // golge: 0 verilirse köşe gölgesi işlenmez.
 export function kaynak(ad, uret, malzeme = BOYALI, golge = 1) {
-  const geometri = sakla(`kaynak|${ad}`, () => {
+  const geometri = sakla(`kaynak|${ad}`, () => hazirModel(ad, () => {
     const g = grup(...uret());
     g.updateMatrixWorld(true);
     const parcalar = [];
@@ -132,7 +135,8 @@ export function kaynak(ad, uret, malzeme = BOYALI, golge = 1) {
     });
     if (golge) koseGolgesi(parcalar.filter((p) => p.uzaklik), golge);
     return mergeGeometries(parcalar.map((p) => p.geometri));
-  });
+  }));
+  modelKullanildi(ad, geometri);
   const m = new Mesh(geometri, malzeme);
   m.castShadow = m.receiveShadow = !malzeme.transparent;
   return m;

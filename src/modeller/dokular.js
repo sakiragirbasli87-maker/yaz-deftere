@@ -1,6 +1,7 @@
 // Oyunun bütün dokuları tarayıcıda boyanır; dışarıdan görsel yüklenmez.
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { boyaKabartma, gecis, gurultu, katmanli, palet, rastgeleUret } from './boyama.js';
+import { zeminResmi, zeminSakla } from './depo.js';
 import { zeminiSusle } from './zeminSusleri.js';
 
 const hazir = new Map();
@@ -83,10 +84,11 @@ export const sandikDokusu = (cesit) => doku(`sandik${cesit}`, K * 2, K, (c) => {
   boyaKabartma(c, K, 0, K, K, yuz(true), { guc: 4 });
 });
 
-function ot(c, r, x, y, boy, renkler) {
+function ot(c, r, x, y, boy, renkler, gizli) {
   c.lineCap = 'round';
   for (let i = 0; i < 5; i++) {
     const a = (i - 2) * 0.32 + (r() - 0.5) * 0.3;
+    if (gizli) continue; // Rastgele sıra bozulmasın diye sayı yine çekilir
     c.strokeStyle = renkler[i % renkler.length];
     c.lineWidth = boy * 0.2;
     c.beginPath();
@@ -147,7 +149,7 @@ function kaldirim(x, y) {
   let d1 = 9, d2 = 9, kim = 0;
   for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) {
     const px = a + 0.5 + (gurultu(a + 0.5, b * 3.7) - 0.5) * 0.7, py = b + 0.5 + (gurultu(a * 2.9, b + 0.5) - 0.5) * 0.7;
-    const d = Math.hypot(x - px, y - py);
+    const d = Math.sqrt((x - px) ** 2 + (y - py) ** 2);
     if (d < d1) { d2 = d1; d1 = d; kim = a * 7 + b * 13; } else if (d < d2) d2 = d;
   }
   return [d2 - d1, kim];
@@ -156,10 +158,16 @@ function kaldirim(x, y) {
 // Kenarlar zemin.alan() ile çizildiğinden yürünen yer ile görünen yer hep aynıdır.
 // alan: { x, z, en, boy } boyanacak dikdörtgen, siklik: adım başına piksel
 // delik: üstünü daha ince boyanmış bir parçanın örttüğü dikdörtgen; orası saydam bırakılır, yoksa kaba kenarı kıyıdan taşar
+// ortulu: üstü bütünüyle örtülen dikdörtgen; hiç görünmediği için boyanmadan geçilir
 // kat: 'alcak' ise yalnız alçak iskeleler boyanır, gerisi saydamdır. Denizin üstü de saydamdır
-export function koyZemini(ad, zemin, tur, { x: x0, z: z0, en, boy }, siklik, { dosemeler = [], golgeler = [], ince = true, kat = '', delik = null } = {}) {
+export function koyZemini(ad, zemin, tur, { x: x0, z: z0, en, boy }, siklik, { dosemeler = [], golgeler = [], ince = true, kat = '', delik = null, ortulu = null } = {}) {
   const W = Math.round(en * siklik), H = Math.round(boy * siklik);
-  return doku(`koy-${ad}-${siklik}`, W, H, (c, r) => {
+  const adi = `koy-${ad}-${siklik}`;
+  return doku(adi, W, H, (c, r) => {
+    const sakli = zeminResmi(adi, W, H);
+    if (sakli) { c.drawImage(sakli, 0, 0); sakli.close(); return; }
+    zeminSakla(adi, c.canvas);
+    const gizli = (x, z, pay = 0) => ortulu && x > ortulu.x0 + pay && x < ortulu.x1 - pay && z > ortulu.z0 + pay && z < ortulu.z1 - pay;
     const { disi, ot: otlar, yol, tarla, tas, golge, kum, kalas, islak } = KOY_ZEMINI[tur];
     // Enine çakılmış kalaslar
     const dose = (o, yer, renk, kenar) => {
@@ -172,6 +180,7 @@ export function koyZemini(ad, zemin, tur, { x: x0, z: z0, en, boy }, siklik, { d
     };
     boyaKabartma(c, 0, 0, W, H, (u, v, o) => {
       const x = x0 + u * en, z = z0 + v * boy;
+      if (gizli(x, z)) { o.h = o.ton = 0.4; o.renk = disi; return; }
       const kiyida = zemin.kiyi(x, z);
       if (delik && x > delik.x0 && x < delik.x1 && z > delik.z0 && z < delik.z1) { o.h = o.ton = 0.4; o.renk = disi; o.sil = true; return; }
       if (kat === 'alcak' || kiyida < 0) {
@@ -236,7 +245,7 @@ export function koyZemini(ad, zemin, tur, { x: x0, z: z0, en, boy }, siklik, { d
     for (let i = 0; i < en * boy * 2.4; i++) {
       const x = x0 + r() * en, z = z0 + r() * boy, f = zemin.alan(x, z, zemin.sabit);
       if (zemin.kiyi(x, z) < (kum ? 1.3 : 0.2)) continue;
-      if (f < 0.05) ot(c, r, px(x), pz(z), siklik * (0.08 + r() * 0.08), otlar);
+      if (f < 0.05) ot(c, r, px(x), pz(z), siklik * (0.08 + r() * 0.08), otlar, gizli(x, z));
       else if (f < 0.35 && r() < 0.5) cakil(c, px(x), pz(z), siklik * (0.02 + r() * 0.04), '#fff0d0', '#a57a58');
     }
   });

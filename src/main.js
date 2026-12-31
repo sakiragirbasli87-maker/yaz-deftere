@@ -2,6 +2,7 @@ import './stil.css';
 import { KOYLER } from './veri/koyler.js';
 import { Dunya } from './oyun/dunya.js';
 import { modelleriHazirla } from './modeller/index.js';
+import { depodanGetir, depoyaYaz } from './modeller/depo.js';
 import { ciziciOlustur, Sahne } from './gorunum/sahne.js';
 import { kontrolOlustur } from './arayuz/kontrol.js';
 import { gostergeOlustur } from './arayuz/gosterge.js';
@@ -71,10 +72,11 @@ async function bolumAc(bolum) {
   gosterge.mesajGizle();
   if (bolum !== dunya?.bolum) {
     yukleniyor.hidden = false;
-    await new Promise((r) => { setTimeout(r, 40); });
+    await Promise.all([depodanGetir(bolum), new Promise((r) => { setTimeout(r, 40); })]);
   }
   basla(bolum);
   yukleniyor.hidden = true;
+  setTimeout(() => { if (dunya.bolum === bolum) depoyaYaz(bolum); }, 3000); // Hesaplananlar bir sonraki açılış için saklanır
   if (menu.acik() || bolum.ogretici) return;
   if (kalinan) gosterge.mesajGoster('Kaldığın yerden devam!', 2600);
   else if (kesifOku(bolum)) gosterge.mesajGoster('Açtığın geçitler açık duruyor. Kaldığın yerden keşfe devam!', 3500);

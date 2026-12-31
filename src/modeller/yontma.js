@@ -4,6 +4,7 @@ import { BufferAttribute, BufferGeometry, Euler, Matrix4, Vector3 } from 'three'
 
 const enk = Math.min;
 const enb = Math.max;
+const kok = (a, b, c) => Math.sqrt(a * a + b * b + c * c); // Math.hypot'tan kat kat hızlı
 
 // Döndürülmüş ve taşınmış hacim için yerel koordinata çeviren sarmalayıcı
 function yerlestir(uzaklik, [x, y, z], yaricap, don) {
@@ -22,18 +23,18 @@ function yerlestir(uzaklik, [x, y, z], yaricap, don) {
 export const elipsoit = (rx, ry, rz) => (a, b, c) => {
   const p = a / rx, q = b / ry, s = c / rz;
   const k0 = Math.sqrt(p * p + q * q + s * s);
-  const k1 = Math.hypot(p / rx, q / ry, s / rz);
+  const k1 = kok(p / rx, q / ry, s / rz);
   return k1 < 1e-6 ? -enk(rx, ry, rz) : (k0 * (k0 - 1)) / k1;
 };
 export const yuvarlakKutu = (en, boy, der, r) => (a, b, c) => {
   const x = Math.abs(a) - en / 2 + r, y = Math.abs(b) - boy / 2 + r, z = Math.abs(c) - der / 2 + r;
-  return Math.hypot(enb(x, 0), enb(y, 0), enb(z, 0)) + enk(enb(x, y, z), 0) - r;
+  return kok(enb(x, 0), enb(y, 0), enb(z, 0)) + enk(enb(x, y, z), 0) - r;
 };
 
 // Elipsoit
 export const top = (r, konum, [ex, ey, ez] = [1, 1, 1], don) => yerlestir(elipsoit(r * ex, r * ey, r * ez), konum, r * enb(ex, ey, ez), don);
 // Yuvarlak köşeli kutu
-export const kose = ([en, boy, der], konum, r, don) => yerlestir(yuvarlakKutu(en, boy, der, r), konum, Math.hypot(en, boy, der) / 2, don);
+export const kose = ([en, boy, der], konum, r, don) => yerlestir(yuvarlakKutu(en, boy, der, r), konum, kok(en, boy, der) / 2, don);
 // İki nokta arasında, kalınlığı r1'den r2'ye değişen çubuk
 export function cubuk([ax, ay, az], [bx, by, bz], r1, r2 = r1) {
   const ux = bx - ax, uy = by - ay, uz = bz - az;
@@ -41,7 +42,7 @@ export function cubuk([ax, ay, az], [bx, by, bz], r1, r2 = r1) {
   return {
     d(x, y, z) {
       const t = enk(1, enb(0, ((x - ax) * ux + (y - ay) * uy + (z - az) * uz) / u2));
-      return Math.hypot(x - ax - ux * t, y - ay - uy * t, z - az - uz * t) - r1 - (r2 - r1) * t;
+      return kok(x - ax - ux * t, y - ay - uy * t, z - az - uz * t) - r1 - (r2 - r1) * t;
     },
     m: [(ax + bx) / 2, (ay + by) / 2, (az + bz) / 2],
     R: Math.sqrt(u2) / 2 + enb(r1, r2),
@@ -139,7 +140,7 @@ export function yuzey(uzaklik, hacimler, h) {
       let gx = uzaklik(x + e, y, z) - uzaklik(x - e, y, z);
       let gy = uzaklik(x, y + e, z) - uzaklik(x, y - e, z);
       let gz = uzaklik(x, y, z + e) - uzaklik(x, y, z - e);
-      const g = Math.hypot(gx, gy, gz) || 1;
+      const g = kok(gx, gy, gz) || 1;
       gx /= g; gy /= g; gz /= g;
       if (tekrar === 1) { normal.set([gx, gy, gz], i); break; }
       const d = enb(-h * 0.5, enk(h * 0.5, uzaklik(x, y, z)));
@@ -164,7 +165,7 @@ export function koseGolgesi(parcalar, guc = 1) {
     for (let i = 0; i < p.count; i++) {
       n.fromBufferAttribute(normal, i).normalize();
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const yakin = parcalar.filter((q) => Math.hypot(q.m.x - x, q.m.y - y, q.m.z - z) < q.R + 0.3);
+      const yakin = parcalar.filter((q) => kok(q.m.x - x, q.m.y - y, q.m.z - z) < q.R + 0.3);
       let kapali = 0;
       for (const [h, agirlik] of ADIMLAR) {
         const a = x + n.x * h, b = y + n.y * h, c = z + n.z * h;

@@ -26,21 +26,30 @@ export function egri(noktalar, bolme = 8) {
   return cikti;
 }
 
-function parcayaUzaklik(x, z, [ax, az], [bx, bz]) {
-  const ux = bx - ax, uz = bz - az;
-  const t = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)));
-  return Math.hypot(x - ax - ux * t, z - az - uz * t);
+const kok = (a, b) => Math.sqrt(a * a + b * b); // Math.hypot'tan kat kat hızlı
+
+// Uzaklığın karesi. Açılışta milyonlarca kez çağrılır; kök en sonda bir kez alınır
+function parcayaKare(x, z, ax, az, bx, bz) {
+  const ux = bx - ax, uz = bz - az, px = x - ax, pz = z - az;
+  let t = (px * ux + pz * uz) / (ux * ux + uz * uz || 1);
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const dx = px - ux * t, dz = pz - uz * t;
+  return dx * dx + dz * dz;
 }
 
+const parcayaUzaklik = (x, z, [ax, az], [bx, bz]) => Math.sqrt(parcayaKare(x, z, ax, az, bx, bz));
+
+// Çokgenin kenarına uzaklık: içeride artı, dışarıda eksi
 export function cokgende(x, z, koseler) {
   let d = Infinity;
   let ic = false;
-  koseler.forEach((a, i) => {
-    const b = koseler[(i + 1) % koseler.length];
-    d = Math.min(d, parcayaUzaklik(x, z, a, b));
+  for (let i = 0, a = koseler[koseler.length - 1]; i < koseler.length; i++) {
+    const b = koseler[i];
+    d = Math.min(d, parcayaKare(x, z, a[0], a[1], b[0], b[1]));
     if (a[1] > z !== b[1] > z && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) ic = !ic;
-  });
-  return ic ? d : -d;
+    a = b;
+  }
+  return ic ? Math.sqrt(d) : -Math.sqrt(d);
 }
 
 const kaynas = (a, b) => {
@@ -52,18 +61,19 @@ function yollaraUzaklik(f, x, z, yollar) {
   for (const { yari, nokta, kutu } of yollar) {
     if (x < kutu[0] || z < kutu[1] || x > kutu[2] || z > kutu[3]) continue;
     let d = Infinity;
-    for (let i = 1; i < nokta.length; i++) d = Math.min(d, parcayaUzaklik(x, z, nokta[i - 1], nokta[i]));
-    f = kaynas(f, yari - d);
+    for (let i = 1; i < nokta.length; i++) d = Math.min(d, parcayaKare(x, z, nokta[i - 1][0], nokta[i - 1][1], nokta[i][0], nokta[i][1]));
+    f = kaynas(f, yari - Math.sqrt(d));
   }
   return f;
 }
 
 // Zemin köy başına bir kez hesaplanır; yeniden başlarken beklenmez
 const zeminler = new WeakMap();
-export function zeminAl(koy) {
+export const hazirAlan = new WeakMap(); // Önceki açılıştan saklanan `sabit` haritası (modeller/depo.js)
+export function zeminAl(koy, sifirla = true) {
   if (!zeminler.has(koy)) zeminler.set(koy, new Zemin(koy));
   const z = zeminler.get(koy);
-  z.gelgit('tam');
+  if (sifirla) z.gelgit('tam');
   return z;
 }
 
@@ -85,6 +95,7 @@ export class Zemin {
     this.halkalar = (koy.halkalar ?? []).map((h) => ({ yari: (h.en * OLCEK) / 2, yer: o(h.yer) }));
     this.meydanlar = (koy.meydanlar ?? []).map(o);
     this.tarlalar = (koy.tarlalar ?? []).map((t) => t.map(o));
+    this.tarlaKutu = this.tarlalar.map((t) => [0, 1].flatMap((e) => [Math.min(...t.map((p) => p[e])), Math.max(...t.map((p) => p[e]))]));
 
     this.gen = Math.round((this.en + PAY * 2) / ARA) + 1;
     this.yuk = Math.round((this.boy + PAY * 2) / ARA) + 1;
@@ -93,7 +104,8 @@ export class Zemin {
       for (let j = 0; j < this.yuk; j++) for (let i = 0; i < this.gen; i++) g[j * this.gen + i] = f(i * ARA - PAY, j * ARA - PAY, j * this.gen + i);
       return g;
     };
-    this.sabit = izgara((x, z) => this.hesapla(x, z)); // Suyun değmediği yerler
+    const hazir = hazirAlan.get(koy);
+    this.sabit = hazir?.length === this.gen * this.yuk ? hazir : izgara((x, z) => this.hesapla(x, z)); // Suyun değmediği yerler
     this.deger = this.sabit;
     this.sutun = Math.ceil(this.en / HUCRE);
     this.satir = Math.ceil(this.boy / HUCRE);
@@ -141,9 +153,9 @@ export class Zemin {
 
   hesapla(x, z) {
     let f = yollaraUzaklik(-2, x, z, this.yollar);
-    for (const { yari, yer: [cx, cz, r] } of this.halkalar) f = kaynas(f, yari - Math.abs(Math.hypot(x - cx, z - cz) - r));
-    for (const [cx, cz, r] of this.meydanlar) f = kaynas(f, r - Math.hypot(x - cx, z - cz));
-    for (const t of this.tarlalar) f = kaynas(f, cokgende(x, z, t));
+    for (const { yari, yer: [cx, cz, r] } of this.halkalar) f = kaynas(f, yari - Math.abs(kok(x - cx, z - cz) - r));
+    for (const [cx, cz, r] of this.meydanlar) f = kaynas(f, r - kok(x - cx, z - cz));
+    this.tarlalar.forEach((t, i) => { if (this.kutuda(i, x, z, YUMUSAK - f)) f = kaynas(f, cokgende(x, z, t)); }); // Ötesi sonucu değiştirmez
     return f;
   }
 
@@ -237,7 +249,13 @@ export class Zemin {
   }
 
   tarlada(x, z) {
-    return this.tarlalar.some((t) => cokgende(x, z, t) > 0);
+    return this.tarlalar.some((t, i) => this.kutuda(i, x, z, 0) && cokgende(x, z, t) > 0);
+  }
+
+  // Nokta, tarlayı saran dikdörtgene pay kadar yakın mı? Çokgene bakmadan elemek için
+  kutuda(i, x, z, pay) {
+    const [x0, x1, z0, z1] = this.tarlaKutu[i];
+    return x >= x0 - pay && x <= x1 + pay && z >= z0 - pay && z <= z1 + pay;
   }
 
   // (x, z)'den verilen yönde duvara kadar olan uzaklık. suyuAs: alev gibi, denizin ve rayın üstünden geçer

@@ -290,7 +290,7 @@ export class Sahne {
     }
 
     const yuzey = (alan, siklik, y, ince) => {
-      const doku = koyZemini(`${bolum.no}-${ince}`, zemin, bolum.tema, alan, siklik, { dosemeler: (bolum.dosemeler ?? []).map((d) => d.map((v) => v * OLCEK)), golgeler, ince: ince === true, delik: zemin.kara && ince === 'uzak' ? { x0: 0.6 - DIS_PAY, z0: 0.6 - DIS_PAY, x1: en + DIS_PAY - 0.6, z1: boy + DIS_PAY - 0.6 } : null });
+      const doku = koyZemini(`${bolum.no}-${ince}`, zemin, bolum.tema, alan, siklik, { dosemeler: (bolum.dosemeler ?? []).map((d) => d.map((v) => v * OLCEK)), golgeler, ince: ince === true, ortulu: ince === false && !zemin.kara ? { x0: 2, z0: 2, x1: en - 2, z1: boy - 2 } : null, delik: zemin.kara && ince === 'uzak' ? { x0: 0.6 - DIS_PAY, z0: 0.6 - DIS_PAY, x1: en + DIS_PAY - 0.6, z1: boy + DIS_PAY - 0.6 } : null });
       const m = new Mesh(new PlaneGeometry(alan.en, alan.boy).rotateX(-Math.PI / 2), new MeshLambertMaterial({ map: doku, alphaTest: zemin.kara ? 0.5 : 0 }));
       m.position.set(alan.x + alan.en / 2, y, alan.z + alan.boy / 2);
       m.receiveShadow = true;

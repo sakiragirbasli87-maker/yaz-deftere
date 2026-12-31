@@ -17,6 +17,8 @@ npm run dev
 Telefonda o adres açılınca oyun ana ekrana eklenebilir ve internetsiz çalışır.
 Yeni sürüm, oyun kapatılıp yeniden açılınca devreye girer.
 
+`main` dalına her gönderimde GitHub oyunu test edip https://sakiragirbasli87-maker.github.io/yaz-deftere/ adresinde yayınlar (`.github/workflows/yayinla.yml`). Bunun için depoda bir kez Settings > Pages > Source: GitHub Actions seçilmelidir.
+
 ## Nerede ne var
 
 | Ne | Dosya |

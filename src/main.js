@@ -7,7 +7,8 @@ import { kontrolOlustur } from './arayuz/kontrol.js';
 import { gostergeOlustur } from './arayuz/gosterge.js';
 import { menuOlustur } from './arayuz/menu.js';
 import { KOY_HIKAYESI, YAKALANDI } from './veri/hikaye.js';
-import { bitir, kesifOku, kesifYaz, modOku } from './arayuz/kayit.js';
+import { anlikAl } from './oyun/anlik.js';
+import { anlikOku, anlikYaz, bitir, kesifOku, kesifYaz, modOku, yereYaz } from './arayuz/kayit.js';
 import { ogreticiOlustur } from './arayuz/ogretici.js';
 import bahce from './veri/bahce.js';
 import { cal, muzik, muzikKis, sesDurumu } from './arayuz/ses.js';
@@ -19,7 +20,7 @@ const EN_UZUN_KARE = 0.15; // Daha uzun takılmada (sekme değişimi vb.) oyun i
 
 const cizici = ciziciOlustur(bul('tuval'));
 const gosterge = gostergeOlustur();
-const menu = menuOlustur({ bolumler: KOYLER, bolumAc, bahceAc, bahcedenCik, simdiki: () => dunya.bolum, dunya: () => dunya });
+const menu = menuOlustur({ bolumler: KOYLER, bolumAc, bahceAc, bahcedenCik, kaydet, simdiki: () => dunya.bolum, dunya: () => dunya });
 const ogretici = ogreticiOlustur();
 const kontrol = kontrolOlustur({
   joystickAlani: bul('joystickAlani'),
@@ -33,20 +34,40 @@ let dunya;
 let sahne;
 let sonZaman = 0;
 let oyunAlani;
+let oynandi = false; // Son kayıttan beri oyun ilerledi mi?
+let kayitSuresi = 0;
+const KAYIT_ARASI = 4; // Oyun bu kadar saniyede bir kendiliğinden kaydedilir
 
 function basla(bolum) {
   sahne?.birak();
-  dunya = new Dunya(bolum, { ilerleme: kesifOku(bolum), mod: bolum.ogretici ? 'normal' : modOku() });
+  dunya = new Dunya(bolum, { ilerleme: kesifOku(bolum), anlik: anlikOku(bolum), mod: bolum.ogretici ? 'normal' : modOku() });
   sahne = new Sahne(cizici, dunya);
+  oynandi = false;
+  kayitSuresi = 0;
   kontrol.sifirla();
   gosterge.guncelle(dunya); // Üst çubuğun yüksekliği boss çubuğuna bağlı, önce o yazılır
   ogretici.kur(dunya); // Görev çubuğu da yüksekliğe katılır
   boyutlandir();
-  muzik(bolum.tema);
+  muzik(bolum.tema, dunya.uyandi);
+}
+
+// Kaldığın yeri saklar. Bahçede ve biten oyunda bir şey yapmaz.
+function otoKaydet() {
+  if (!dunya || !oynandi || dunya.bolum.ogretici || dunya.durum !== 'oynaniyor') return;
+  oynandi = false;
+  kayitSuresi = 0;
+  const an = anlikAl(dunya);
+  if (!an) kesifYaz(dunya.bolum, dunya.ozet(true)); // Son can da gitti: sayfa kapansa da geri gelmez
+  anlikYaz(dunya.bolum, an);
+}
+function kaydet(n) {
+  const an = !dunya.bolum.ogretici && anlikAl(dunya);
+  return Boolean(an) && yereYaz(n, dunya.bolum, an, { acik: dunya.mahalle.acik.size, toplam: dunya.mahalle.sayi - dunya.gecitler.filter((g) => g.tur === 'catlak').length });
 }
 
 // Yeni diyarın modelleri ilk açılışta yontulur; o sırada yazı görünsün diye bir kare beklenir.
 async function bolumAc(bolum) {
+  const kalinan = anlikOku(bolum);
   gosterge.mesajGizle();
   if (bolum !== dunya?.bolum) {
     yukleniyor.hidden = false;
@@ -55,7 +76,8 @@ async function bolumAc(bolum) {
   basla(bolum);
   yukleniyor.hidden = true;
   if (menu.acik() || bolum.ogretici) return;
-  if (kesifOku(bolum)) gosterge.mesajGoster('Açtığın geçitler açık duruyor. Kaldığın yerden keşfe devam!', 3500);
+  if (kalinan) gosterge.mesajGoster('Kaldığın yerden devam!', 2600);
+  else if (kesifOku(bolum)) gosterge.mesajGoster('Açtığın geçitler açık duruyor. Kaldığın yerden keşfe devam!', 3500);
   else gosterge.konus([{ ...KOY_HIKAYESI[bolum.no].acilis, sure: 3600 }, { soz: bolum.ipucu, sure: 3800 }]);
 }
 
@@ -180,7 +202,8 @@ function kare(zaman) {
   const dt = Math.min(EN_UZUN_KARE, (zaman - sonZaman) / 1000);
   sonZaman = zaman;
   const parca = Math.ceil(dt / EN_BUYUK_ADIM);
-  for (let i = 0; i < parca && !bekle && !sahne.gosteriyor; i++) dunya.adim(dt / parca, kontrol.yon);
+  for (let i = 0; i < parca && !bekle && !sahne.gosteriyor; i++) { dunya.adim(dt / parca, kontrol.yon); oynandi = true; }
+  if (bekle || (kayitSuresi += dt) > KAYIT_ARASI) otoKaydet(); // Pencere açılınca hemen, oynarken arada bir
   for (const o of dunya.olaylariAl()) {
     const bossSozu = KOY_HIKAYESI[dunya.bolum.no]?.boss;
     sahne.olay(o);
@@ -211,6 +234,7 @@ function kare(zaman) {
     else if (!bahcede && MESAJLAR[o.tur] && !(o.tur === 'zincirKirildi' && bekleyenSahne) && !(o.tur === 'tutustu' && ilkYangin.has(dunya))) gosterge.mesajGoster(TEMA_SOZU[dunya.bolum.tema]?.[o.tur] ?? MESAJLAR[o.tur]);
     if (o.tur === 'tutustu') ilkYangin.add(dunya); // Bölümde bir kez uyarmak yeter
     if (['gecitAcildi', 'hazineAcildi', 'mangalYandi', 'yuvaYikildi', 'gucAlindi', 'katDegisti', 'bossYenildi', 'kaybetti'].includes(o.tur) && !bahcede && dunya.durum !== 'kazandi') kesifYaz(dunya.bolum, dunya.ozet(dunya.durum === 'kaybetti'));
+    if (o.tur === 'kaybetti') anlikYaz(dunya.bolum, null); // Can bitince köye girişten başlanır
     if (o.tur === 'kazandi' && !bahcede) { bitir(dunya.bolum.no); kesifYaz(dunya.bolum, null); }
     if (o.tur === 'samanKorudu' && !ilkSaman.has(dunya)) { ilkSaman.add(dunya); gosterge.mesajGoster(TEMA_SOZU[dunya.bolum.tema]?.saman ?? 'Samanın içindeki düşmanın bir canı fazla. Bir kez daha vur!', 3000); }
     if (o.tur === 'gelgitUyari' && dunya.gezilen.size > 1) {
@@ -239,6 +263,7 @@ function kare(zaman) {
 const duraklat = () => {
   if (menu.acik() || !yukleniyor.hidden || dunya.durum !== 'oynaniyor') return;
   kontrol.sifirla();
+  otoKaydet();
   menu.ac('duraklat');
 };
 addEventListener('keydown', (e) => {
@@ -248,6 +273,7 @@ addEventListener('keydown', (e) => {
   duraklat();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && dunya) duraklat(); });
+addEventListener('pagehide', otoKaydet);
 addEventListener('resize', () => dunya && boyutlandir());
 
 await modelleriHazirla();

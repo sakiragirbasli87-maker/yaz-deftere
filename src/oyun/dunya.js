@@ -1,4 +1,5 @@
 // Oyunun kuralları. Çizimden habersizdir; görünüm bu nesnenin durumunu ve olaylarını okur.
+import { anlikKur } from './anlik.js';
 import { AYAR, MODLAR } from '../ayarlar.js';
 import { OLCEK } from '../veri/koyler.js';
 import { Boss } from './boss.js';
@@ -29,8 +30,9 @@ const yer = ([x, y]) => ({ x: x * OLCEK, z: y * OLCEK });
 
 export class Dunya {
   // ilerleme: ozet() ile saklanan keşif. Açılanlar açık kalır, düşmanlar yeniden dizilir.
+  // anlik: anlikAl() ile saklanan an (anlik.js); verilirse oyun tam oradan sürer.
   // mod: MODLAR'daki zorluk adı.
-  constructor(bolum, { rastgele = Math.random, ilerleme = null, mod = 'normal' } = {}) {
+  constructor(bolum, { rastgele = Math.random, ilerleme = null, anlik = null, mod = 'normal' } = {}) {
     this.mod = MODLAR[mod] ?? MODLAR.normal;
     this.bolum = bolum;
     this.rastgele = rastgele;
@@ -99,10 +101,11 @@ export class Dunya {
     };
     for (const e of bolum.esyalar ?? []) this.oyuncu[e] = true; // Önceki köylerden gelen eşyalar
 
-    this.hepsi = { gecit: this.gecitler, mangal: this.mangallar, hazine: this.hazineler, yuva: this.yuvalar.slice(), fener: this.fenerler };
-    if (ilerleme) this.ilerlemeKur(ilerleme);
+    this.hepsi = { engel: this.engeller.slice(), gecit: this.gecitler, mangal: this.mangallar, hazine: this.hazineler, yuva: this.yuvalar.slice(), fener: this.fenerler };
+    if (anlik ?? ilerleme) this.ilerlemeKur(anlik?.ozet ?? ilerleme);
     this.zemin.gelgit('alcak');
     this.sonKuru = this.baslangic; // Suya kapılınca dönülen yer
+    if (anlik) anlikKur(this, anlik);
     this.katilariYenile();
     this.yolSurumu = 0;
     this.yolTik = 0;
@@ -111,7 +114,7 @@ export class Dunya {
     this.rayTehlikesi = new Set(); // Vagonun az sonra geçeceği hücreler
     this.tehlike = new Float32Array(this.zemin.acik.length); // Yangının ve bombanın yol bedeli
     this.yollariYenile();
-    if (this.lav?.kat) Object.assign(this.oyuncu, this.dogusYeri(this.donus)); // Yarım kalan yanardağa kalınan kattan girilir
+    if (this.lav?.kat && !anlik) Object.assign(this.oyuncu, this.dogusYeri(this.donus)); // Yarım kalan yanardağa kalınan kattan girilir
   }
 
   // Saklanan keşif: listelerdeki sıra numaralarıyla. Canlar bitince menzil ve hız bir seviye düşer.

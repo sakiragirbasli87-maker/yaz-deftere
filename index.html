@@ -62,14 +62,17 @@
 <dialog id="menu" aria-labelledby="oyunAdi">
   <h1 id="oyunAdi" tabindex="-1" autofocus><span>Yaz</span> <span>Deftere</span></h1>
   <div class="dugmeler">
-    <button type="button" class="buyuk" data-git="oyna">Oyna<small id="oynaBolum"></small></button>
+    <button type="button" class="buyuk" data-git="oyna"><span id="oynaYazisi">Oyna</span><small id="oynaBolum"></small></button>
     <fieldset class="modlar" aria-describedby="modSozu"><legend>Zorluk</legend><div id="modlar"></div><p id="modSozu" aria-live="polite"></p></fieldset>
     <div class="uclu">
       <button type="button" class="ikincil" data-git="secim">Bölümler</button>
       <button type="button" class="ikincil" data-git="giris">Hikâye</button>
       <button type="button" class="ikincil" data-git="nasil" aria-label="Nasıl oynanır?">Yardım</button>
     </div>
-    <button type="button" class="ikincil simgeli" data-git="ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4l.6 3 2.300 1 2.600-1.700 2.800 2.800-1.700 2.600 1 2.300 3 .6v4l-3 .6-1 2.300 1.700 2.600-2.800 2.800-2.600-1.700-2.300 1-.6 3h-4l-.6-3-2.300-1-2.600 1.700-2.800-2.800 1.700-2.600-1-2.300-3-.6v-4l3-.6 1-2.300-1.700-2.600 2.800-2.800 2.600 1.700 2.300-1zm2 7.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>Ayarlar</button>
+    <div class="ikili">
+      <button type="button" class="ikincil simgeli" data-git="kayitlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 1h13l5 5v15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm2 2v6h10V3zm6 10a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>Kayıtlar</button>
+      <button type="button" class="ikincil simgeli" data-git="ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4l.6 3 2.300 1 2.600-1.700 2.800 2.800-1.700 2.600 1 2.300 3 .6v4l-3 .6-1 2.300 1.700 2.600-2.800 2.800-2.600-1.700-2.300 1-.6 3h-4l-.6-3-2.300-1-2.600 1.700-2.800-2.800 1.700-2.600-1-2.300-3-.6v-4l3-.6 1-2.300-1.700-2.600 2.800-2.800 2.600 1.700 2.300-1zm2 7.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>Ayarlar</button>
+    </div>
     <button type="button" class="ikincil" id="yukle" hidden>Uygulama olarak yükle</button>
   </div>
 </dialog>
@@ -162,13 +165,23 @@
   <figure id="harita"><canvas role="img" aria-label="Köyün keşfettiğin yerleri"></canvas><figcaption id="haritaYazisi"></figcaption></figure>
   <div class="dugmeler">
     <button type="button" data-git="devam" autofocus>Devam et</button>
-    <button type="button" class="ikincil" data-git="bastan">Baştan başla</button>
-    <button type="button" class="ikincil" data-git="menu">Ana menü</button>
+    <button type="button" class="ikincil" id="kaydetDugmesi" data-git="kaydet">Kaydet / Yükle</button>
+    <div class="ikili">
+      <button type="button" class="ikincil" data-git="bastan">Baştan başla</button>
+      <button type="button" class="ikincil" data-git="menu">Ana menü</button>
+    </div>
     <div class="sesler">
     <button type="button" class="ikincil" data-ses="efekt" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="acikSes" d="M16 8.500q3.500 3.500 0 7M18.500 5.500q6 6.500 0 13"/><path class="kapaliSes" d="m16.500 9 5.500 6m0-6-5.500 6"/></svg>Ses</button>
     <button type="button" class="ikincil" data-ses="muzik" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V5l11-2v12"/><circle cx="5.500" cy="17.500" r="3"/><circle cx="16.500" cy="15.500" r="3"/><path class="kapaliSes" d="m3 3 18 18"/></svg>Müzik</button>
   </div>
   </div>
+</dialog>
+
+<dialog id="kayitlar" aria-labelledby="kayitlarBaslik">
+  <h1 id="kayitlarBaslik" tabindex="-1" autofocus>Kayıtlar</h1>
+  <p id="kayitUyarisi" role="status"></p>
+  <ol id="kayitListesi"></ol>
+  <div class="dugmeler"><button type="button" id="kayitGeri" data-git="menu">Geri</button></div>
 </dialog>
 
 <dialog id="sonuc" aria-labelledby="sonucBaslik">

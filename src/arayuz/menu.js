@@ -4,11 +4,12 @@ import { AYAR, MODLAR } from '../ayarlar.js';
 import { OLCEK } from '../veri/koyler.js';
 import { Zemin } from '../oyun/zemin.js';
 import { GIRIS, KISILER } from '../veri/hikaye.js';
-import { bittiMi, hikayeGoruldu, hikayeGorulduMu, kesifOku, kesifYaz, modOku, modYaz, ogreticiAcilsinMi, ogreticiAyarla, sesAcik } from './kayit.js';
+import { kayitlarOlustur } from './kayitlar.js';
+import { anlikOku, bittiMi, hikayeGoruldu, hikayeGorulduMu, kesifOku, kesifYaz, modOku, modYaz, ogreticiAcilsinMi, ogreticiAyarla, sesAcik, sonKoy, yerdenYukle } from './kayit.js';
 import { cal, sesDegistir } from './ses.js';
 
 const bul = (id) => document.getElementById(id);
-const PENCERELER = ['menu', 'secim', 'nasil', 'ayarlar', 'ogretici', 'duraklat', 'sonuc', 'hikaye'];
+const PENCERELER = ['menu', 'secim', 'nasil', 'ayarlar', 'ogretici', 'duraklat', 'kayitlar', 'sonuc', 'hikaye'];
 // Mini haritadaki renkler: Zemin.tur() adlarıyla
 const RENK = {
   degirmen: { disi: '#58a845', yol: '#f0d090', tarla: '#eeb02c' },
@@ -101,11 +102,14 @@ function kesifHaritasi(dunya) {
   bul('haritaYazisi').textContent = `${mahalle.acik.size} / ${mahalle.sayi - gizli} mahalle açık`;
 }
 
-// bolumAc(bolum): yükler ve başlatır.  bahceAc(bitince): öğretici bahçesini açar.  bahcedenCik(): onu bitirir.  simdiki(): oynanan bölüm.
-export function menuOlustur({ bolumler, bolumAc, bahceAc, bahcedenCik, simdiki, dunya }) {
+// bolumAc(bolum): yükler ve başlatır.  bahceAc(bitince): öğretici bahçesini açar.  bahcedenCik(): onu bitirir.  kaydet(n): oynanan anı n. kayıt yerine yazar.  simdiki(): oynanan bölüm.
+export function menuOlustur({ bolumler, bolumAc, bahceAc, bahcedenCik, kaydet, simdiki, dunya }) {
   const acik = () => PENCERELER.find((p) => bul(p).open);
-  const kilitli = (i) => !bolumler[i].hazir || (AYAR.bolumKilidi && i > 0 && bolumler[i].no !== AYAR.denemeKoyu && !bittiMi(bolumler[i - 1].no) && !bittiMi(bolumler[i].no) && !kesifOku(bolumler[i])); // Yarım kalan köy hep açıktır
-  const siradaki = () => bolumler.find((b) => b.hazir && !bittiMi(b.no)) ?? bolumler[0];
+  const kilitli = (i) => !bolumler[i].hazir || (AYAR.bolumKilidi && i > 0 && bolumler[i].no !== AYAR.denemeKoyu && !bittiMi(bolumler[i - 1].no) && !bittiMi(bolumler[i].no) && !kesifOku(bolumler[i]) && !anlikOku(bolumler[i])); // Yarım kalan köy hep açıktır
+  // Yarım kalan köy varsa o, yoksa bitmeyen ilk köy
+  const yarimKalan = () => bolumler.find((b) => b.no === sonKoy() && anlikOku(b));
+  const siradaki = () => yarimKalan() ?? bolumler.find((b) => b.hazir && !bittiMi(b.no)) ?? bolumler[0];
+  const kayitlariKur = kayitlarOlustur({ bolumler, kaydet, yukle: (bolum, n) => { yerdenYukle(n, bolum); kapat(); bolumAc(bolum); } });
   const bizKapattik = new WeakSet();
 
   function kapat() {
@@ -115,9 +119,12 @@ export function menuOlustur({ bolumler, bolumAc, bahceAc, bahcedenCik, simdiki, 
     bul(p).close();
   }
   function pencereAc(ad) {
-    if (ad === 'menu') bul('oynaBolum').textContent = `${siradaki().no}. ${siradaki().ad}`;
+    if (ad === 'menu') {
+      bul('oynaYazisi').textContent = yarimKalan() ? 'Devam et' : 'Oyna';
+      bul('oynaBolum').textContent = `${siradaki().no}. ${siradaki().ad}`;
+    }
     if (ad === 'secim') listele();
-    if (ad === 'duraklat') kesifHaritasi(dunya());
+    if (ad === 'duraklat') { kesifHaritasi(dunya()); bul('kaydetDugmesi').hidden = Boolean(simdiki().ogretici); }
     kapat();
     bul(ad).showModal();
   }
@@ -183,6 +190,9 @@ export function menuOlustur({ bolumler, bolumAc, bahceAc, bahcedenCik, simdiki, 
     ogreticiBasla: () => { ogreticiAyarla(!bul('ogreticiGosterme').checked); kapat(); bahceAc(sorudanSonra); },
     ogreticiAtla: () => { ogreticiAyarla(!bul('ogreticiGosterme').checked); kapat(); sorudanSonra(); },
     ogreticiCik: bahcedenCik,
+    kayitlar: () => { kayitlariKur(false); pencereAc('kayitlar'); },
+    kaydet: () => { kayitlariKur(true); pencereAc('kayitlar'); },
+    kayittanDon: () => pencereAc(bul('kayitGeri').dataset.git),
     devam: kapat,
     oyna: () => once(() => bolumAc(siradaki())),
     yeniden: () => { kapat(); bolumAc(simdiki()); },
@@ -191,7 +201,7 @@ export function menuOlustur({ bolumler, bolumAc, bahceAc, bahcedenCik, simdiki, 
     bolum: (d) => once(() => bolumAc(bolumler[Number(d.dataset.sira)])),
   };
   // Esc ya da Android geri hareketi
-  const ESC = { menu: 'menu', secim: 'menu', nasil: 'menu', ayarlar: 'menu', ogretici: 'ogreticiAtla', duraklat: 'devam', sonuc: 'yeniden', hikaye: 'hikaye' };
+  const ESC = { menu: 'menu', secim: 'menu', nasil: 'menu', ayarlar: 'menu', ogretici: 'ogreticiAtla', duraklat: 'devam', kayitlar: 'kayittanDon', sonuc: 'yeniden', hikaye: 'hikaye' };
   const git = (hedef, dugme) => (EYLEM[hedef] ?? (() => pencereAc(hedef)))(dugme);
 
   for (const p of PENCERELER) {
@@ -238,7 +248,7 @@ export function menuOlustur({ bolumler, bolumAc, bahceAc, bahcedenCik, simdiki, 
       ad.textContent = `${b.no}. ${b.ad}`;
       const alt = document.createElement('small');
       alt.textContent = !b.hazir ? 'Hazırlanıyor' : kilitli(i) ? 'Önceki bölümü bitir'
-        : [`${b.mahalleler.length} mahalle`, b.boss ? `boss ${b.boss.ad}` : `${b.dusmanlar.length} düşman`, kesifOku(b) ? 'yarım kaldı' : bittiMi(b.no) && 'bitirildi'].filter(Boolean).join(', ');
+        : [`${b.mahalleler.length} mahalle`, b.boss ? `boss ${b.boss.ad}` : `${b.dusmanlar.length} düşman`, anlikOku(b) || kesifOku(b) ? 'yarım kaldı' : bittiMi(b.no) && 'bitirildi'].filter(Boolean).join(', ');
       yazi.append(ad, alt);
       d.append(b.hazir ? miniHarita(b) : document.createElement('canvas'), yazi);
       d.classList.toggle('bitti', bittiMi(b.no));

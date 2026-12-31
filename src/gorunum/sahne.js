@@ -169,6 +169,7 @@ export class Sahne {
     this.anahtar = this.ekle(dunya.anahtar.durum === 'pasif' ? 'anahtarZincirli' : 'anahtar', dunya.anahtar);
     this.kapi = this.ekle('kapi', dunya.kapi);
     this.kapi.nesne.scale.setScalar(1.25);
+    if (dunya.uyandi) this.susler.forEach((s) => { if (s.ad === 'bekciKulubesi') s.m.nesne.userData.uyandi = true; });
     this.dusmanlar = new Map();
     this.bombalar = new Map();
     this.gucler = new Map();

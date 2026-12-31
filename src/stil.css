@@ -407,6 +407,14 @@ body[data-parlat=cubuk] #joystick, body[data-parlat=dugme] #bombaButonu { animat
 #secimListesi b, #secimListesi small { display: block; }
 #secimListesi small { font-size: 14px; font-weight: 600; }
 #secimListesi .bitti { background: linear-gradient(#ffd976, #ffb340); box-shadow: var(--cerceve), inset 0 -5px 0 #e27a1a; }
+#kayitUyarisi { min-height: 2.6em; text-align: center; text-wrap: pretty; }
+#kayitListesi { display: grid; gap: 12px; margin: 12px 0 18px; padding: 0; list-style: none; }
+#kayitListesi li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 14px; border-radius: 18px; background: #fff6e2; box-shadow: var(--cerceve); text-align: left; }
+#kayitListesi li div { flex: 1 1 100%; }
+#kayitListesi b, #kayitListesi small { display: block; }
+#kayitListesi small { font-size: 14px; font-weight: 600; }
+#kayitListesi button { flex: 1; min-height: 48px; font-size: 17px; }
+#kayitListesi .emin { background: linear-gradient(#ff9a6a, #f0402c); color: #fff; }
 #secimListesi button:disabled { filter: grayscale(.8); opacity: .65; }
 
 #nasil .anlatim { display: grid; gap: 10px; margin: 16px 0 20px; text-align: left; }
